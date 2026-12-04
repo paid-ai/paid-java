@@ -5,12 +5,15 @@ package com.paid.api.types;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.paid.api.core.Nullable;
+import com.paid.api.core.NullableNonemptyFilter;
 import com.paid.api.core.ObjectMappers;
 import java.util.HashMap;
 import java.util.List;
@@ -27,16 +30,20 @@ public final class ProvisionOrderLineAttributePricingPricePoints {
 
     private final Optional<List<ProvisionOrderLineAttributePricingPricePointsTiersItem>> tiers;
 
+    private final Optional<String> minimumChargeDecimal;
+
     private final Map<String, Object> additionalProperties;
 
     private ProvisionOrderLineAttributePricingPricePoints(
             Optional<String> currency,
             int unitPrice,
             Optional<List<ProvisionOrderLineAttributePricingPricePointsTiersItem>> tiers,
+            Optional<String> minimumChargeDecimal,
             Map<String, Object> additionalProperties) {
         this.currency = currency;
         this.unitPrice = unitPrice;
         this.tiers = tiers;
+        this.minimumChargeDecimal = minimumChargeDecimal;
         this.additionalProperties = additionalProperties;
     }
 
@@ -61,6 +68,23 @@ public final class ProvisionOrderLineAttributePricingPricePoints {
         return tiers;
     }
 
+    /**
+     * @return The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits. On a product attribute, leave it out to keep the attribute's current minimum, or send null to remove it. On an order line's pricing, which replaces the product's, leave it out for no minimum.
+     */
+    @JsonIgnore
+    public Optional<String> getMinimumChargeDecimal() {
+        if (minimumChargeDecimal == null) {
+            return Optional.empty();
+        }
+        return minimumChargeDecimal;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("minimumChargeDecimal")
+    private Optional<String> _getMinimumChargeDecimal() {
+        return minimumChargeDecimal;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -74,12 +98,15 @@ public final class ProvisionOrderLineAttributePricingPricePoints {
     }
 
     private boolean equalTo(ProvisionOrderLineAttributePricingPricePoints other) {
-        return currency.equals(other.currency) && unitPrice == other.unitPrice && tiers.equals(other.tiers);
+        return currency.equals(other.currency)
+                && unitPrice == other.unitPrice
+                && tiers.equals(other.tiers)
+                && minimumChargeDecimal.equals(other.minimumChargeDecimal);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.currency, this.unitPrice, this.tiers);
+        return Objects.hash(this.currency, this.unitPrice, this.tiers, this.minimumChargeDecimal);
     }
 
     @java.lang.Override
@@ -113,11 +140,22 @@ public final class ProvisionOrderLineAttributePricingPricePoints {
         _FinalStage tiers(Optional<List<ProvisionOrderLineAttributePricingPricePointsTiersItem>> tiers);
 
         _FinalStage tiers(List<ProvisionOrderLineAttributePricingPricePointsTiersItem> tiers);
+
+        /**
+         * <p>The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits. On a product attribute, leave it out to keep the attribute's current minimum, or send null to remove it. On an order line's pricing, which replaces the product's, leave it out for no minimum.</p>
+         */
+        _FinalStage minimumChargeDecimal(Optional<String> minimumChargeDecimal);
+
+        _FinalStage minimumChargeDecimal(String minimumChargeDecimal);
+
+        _FinalStage minimumChargeDecimal(Nullable<String> minimumChargeDecimal);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements UnitPriceStage, _FinalStage {
         private int unitPrice;
+
+        private Optional<String> minimumChargeDecimal = Optional.empty();
 
         private Optional<List<ProvisionOrderLineAttributePricingPricePointsTiersItem>> tiers = Optional.empty();
 
@@ -133,6 +171,7 @@ public final class ProvisionOrderLineAttributePricingPricePoints {
             currency(other.getCurrency());
             unitPrice(other.getUnitPrice());
             tiers(other.getTiers());
+            minimumChargeDecimal(other.getMinimumChargeDecimal());
             return this;
         }
 
@@ -145,6 +184,42 @@ public final class ProvisionOrderLineAttributePricingPricePoints {
         @JsonSetter("unitPrice")
         public _FinalStage unitPrice(int unitPrice) {
             this.unitPrice = unitPrice;
+            return this;
+        }
+
+        /**
+         * <p>The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits. On a product attribute, leave it out to keep the attribute's current minimum, or send null to remove it. On an order line's pricing, which replaces the product's, leave it out for no minimum.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage minimumChargeDecimal(Nullable<String> minimumChargeDecimal) {
+            if (minimumChargeDecimal.isNull()) {
+                this.minimumChargeDecimal = null;
+            } else if (minimumChargeDecimal.isEmpty()) {
+                this.minimumChargeDecimal = Optional.empty();
+            } else {
+                this.minimumChargeDecimal = Optional.of(minimumChargeDecimal.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits. On a product attribute, leave it out to keep the attribute's current minimum, or send null to remove it. On an order line's pricing, which replaces the product's, leave it out for no minimum.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage minimumChargeDecimal(String minimumChargeDecimal) {
+            this.minimumChargeDecimal = Optional.ofNullable(minimumChargeDecimal);
+            return this;
+        }
+
+        /**
+         * <p>The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits. On a product attribute, leave it out to keep the attribute's current minimum, or send null to remove it. On an order line's pricing, which replaces the product's, leave it out for no minimum.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "minimumChargeDecimal", nulls = Nulls.SKIP)
+        public _FinalStage minimumChargeDecimal(Optional<String> minimumChargeDecimal) {
+            this.minimumChargeDecimal = minimumChargeDecimal;
             return this;
         }
 
@@ -183,7 +258,8 @@ public final class ProvisionOrderLineAttributePricingPricePoints {
 
         @java.lang.Override
         public ProvisionOrderLineAttributePricingPricePoints build() {
-            return new ProvisionOrderLineAttributePricingPricePoints(currency, unitPrice, tiers, additionalProperties);
+            return new ProvisionOrderLineAttributePricingPricePoints(
+                    currency, unitPrice, tiers, minimumChargeDecimal, additionalProperties);
         }
     }
 }

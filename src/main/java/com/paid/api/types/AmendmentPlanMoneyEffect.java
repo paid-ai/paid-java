@@ -43,6 +43,8 @@ public final class AmendmentPlanMoneyEffect {
 
     private final AmendmentMoneyBilling billing;
 
+    private final Optional<String> billsOn;
+
     private final Map<String, Object> additionalProperties;
 
     private AmendmentPlanMoneyEffect(
@@ -57,6 +59,7 @@ public final class AmendmentPlanMoneyEffect {
             double remainingDays,
             double totalDaysInCycle,
             AmendmentMoneyBilling billing,
+            Optional<String> billsOn,
             Map<String, Object> additionalProperties) {
         this.intentIndex = intentIndex;
         this.kind = kind;
@@ -69,6 +72,7 @@ public final class AmendmentPlanMoneyEffect {
         this.remainingDays = remainingDays;
         this.totalDaysInCycle = totalDaysInCycle;
         this.billing = billing;
+        this.billsOn = billsOn;
         this.additionalProperties = additionalProperties;
     }
 
@@ -81,7 +85,7 @@ public final class AmendmentPlanMoneyEffect {
     }
 
     /**
-     * @return Proration settles now. First-period charge is billed at the next run.
+     * @return Proration settles now, or on <code>billsOn</code> when set (a scheduled split of an arrears cycle settles on that cycle's bill). First-period charge is billed at the next run.
      */
     @JsonProperty("kind")
     public AmendmentPlanMoneyEffectKind getKind() {
@@ -145,6 +149,14 @@ public final class AmendmentPlanMoneyEffect {
         return billing;
     }
 
+    /**
+     * @return The day billing invoices this amount, when not the effective date. A scheduled change dated inside an arrears fee's cycle is settled on that cycle's bill.
+     */
+    @JsonProperty("billsOn")
+    public Optional<String> getBillsOn() {
+        return billsOn;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -167,7 +179,8 @@ public final class AmendmentPlanMoneyEffect {
                 && cycleEnd.equals(other.cycleEnd)
                 && remainingDays == other.remainingDays
                 && totalDaysInCycle == other.totalDaysInCycle
-                && billing.equals(other.billing);
+                && billing.equals(other.billing)
+                && billsOn.equals(other.billsOn);
     }
 
     @java.lang.Override
@@ -183,7 +196,8 @@ public final class AmendmentPlanMoneyEffect {
                 this.cycleEnd,
                 this.remainingDays,
                 this.totalDaysInCycle,
-                this.billing);
+                this.billing,
+                this.billsOn);
     }
 
     @java.lang.Override
@@ -206,7 +220,7 @@ public final class AmendmentPlanMoneyEffect {
 
     public interface KindStage {
         /**
-         * <p>Proration settles now. First-period charge is billed at the next run.</p>
+         * <p>Proration settles now, or on <code>billsOn</code> when set (a scheduled split of an arrears cycle settles on that cycle's bill). First-period charge is billed at the next run.</p>
          */
         AmountMinorStage kind(@NotNull AmendmentPlanMoneyEffectKind kind);
     }
@@ -261,6 +275,13 @@ public final class AmendmentPlanMoneyEffect {
         _FinalStage orderLineId(Optional<String> orderLineId);
 
         _FinalStage orderLineId(String orderLineId);
+
+        /**
+         * <p>The day billing invoices this amount, when not the effective date. A scheduled change dated inside an arrears fee's cycle is settled on that cycle's bill.</p>
+         */
+        _FinalStage billsOn(Optional<String> billsOn);
+
+        _FinalStage billsOn(String billsOn);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -293,6 +314,8 @@ public final class AmendmentPlanMoneyEffect {
 
         private AmendmentMoneyBilling billing;
 
+        private Optional<String> billsOn = Optional.empty();
+
         private Optional<String> orderLineId = Optional.empty();
 
         private Optional<String> orderLineAttributeId = Optional.empty();
@@ -315,6 +338,7 @@ public final class AmendmentPlanMoneyEffect {
             remainingDays(other.getRemainingDays());
             totalDaysInCycle(other.getTotalDaysInCycle());
             billing(other.getBilling());
+            billsOn(other.getBillsOn());
             return this;
         }
 
@@ -331,8 +355,8 @@ public final class AmendmentPlanMoneyEffect {
         }
 
         /**
-         * <p>Proration settles now. First-period charge is billed at the next run.</p>
-         * <p>Proration settles now. First-period charge is billed at the next run.</p>
+         * <p>Proration settles now, or on <code>billsOn</code> when set (a scheduled split of an arrears cycle settles on that cycle's bill). First-period charge is billed at the next run.</p>
+         * <p>Proration settles now, or on <code>billsOn</code> when set (a scheduled split of an arrears cycle settles on that cycle's bill). First-period charge is billed at the next run.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -411,6 +435,26 @@ public final class AmendmentPlanMoneyEffect {
             return this;
         }
 
+        /**
+         * <p>The day billing invoices this amount, when not the effective date. A scheduled change dated inside an arrears fee's cycle is settled on that cycle's bill.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage billsOn(String billsOn) {
+            this.billsOn = Optional.ofNullable(billsOn);
+            return this;
+        }
+
+        /**
+         * <p>The day billing invoices this amount, when not the effective date. A scheduled change dated inside an arrears fee's cycle is settled on that cycle's bill.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "billsOn", nulls = Nulls.SKIP)
+        public _FinalStage billsOn(Optional<String> billsOn) {
+            this.billsOn = billsOn;
+            return this;
+        }
+
         @java.lang.Override
         public _FinalStage orderLineId(String orderLineId) {
             this.orderLineId = Optional.ofNullable(orderLineId);
@@ -451,6 +495,7 @@ public final class AmendmentPlanMoneyEffect {
                     remainingDays,
                     totalDaysInCycle,
                     billing,
+                    billsOn,
                     additionalProperties);
         }
     }

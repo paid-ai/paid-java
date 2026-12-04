@@ -68,7 +68,7 @@ public final class AmendmentLineOptions {
     }
 
     /**
-     * @return Set when this line cannot be amended.
+     * @return Set when this line cannot be amended, for example in options for a later date when it carries metered usage or credits.
      */
     @JsonProperty("lockedReason")
     public Optional<String> getLockedReason() {
@@ -133,7 +133,7 @@ public final class AmendmentLineOptions {
         _FinalStage intents(List<AmendmentIntentOptions> intents);
 
         /**
-         * <p>Set when this line cannot be amended.</p>
+         * <p>Set when this line cannot be amended, for example in options for a later date when it carries metered usage or credits.</p>
          */
         _FinalStage lockedReason(Optional<String> lockedReason);
 
@@ -177,7 +177,7 @@ public final class AmendmentLineOptions {
         }
 
         /**
-         * <p>Set when this line cannot be amended.</p>
+         * <p>Set when this line cannot be amended, for example in options for a later date when it carries metered usage or credits.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -187,7 +187,7 @@ public final class AmendmentLineOptions {
         }
 
         /**
-         * <p>Set when this line cannot be amended.</p>
+         * <p>Set when this line cannot be amended, for example in options for a later date when it carries metered usage or credits.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "lockedReason", nulls = Nulls.SKIP)

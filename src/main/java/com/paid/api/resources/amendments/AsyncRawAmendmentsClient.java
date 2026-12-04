@@ -10,17 +10,22 @@ import com.paid.api.core.ObjectMappers;
 import com.paid.api.core.PaidApiApiException;
 import com.paid.api.core.PaidApiException;
 import com.paid.api.core.PaidApiHttpResponse;
+import com.paid.api.core.QueryStringMapper;
 import com.paid.api.core.RequestOptions;
 import com.paid.api.errors.BadRequestError;
 import com.paid.api.errors.ConflictError;
 import com.paid.api.errors.ForbiddenError;
 import com.paid.api.errors.InternalServerError;
 import com.paid.api.errors.NotFoundError;
+import com.paid.api.resources.amendments.requests.CancelScheduledAmendmentRequest;
 import com.paid.api.resources.amendments.requests.GetOrderAmendmentOptionsRequest;
+import com.paid.api.resources.amendments.requests.ListScheduledOrderAmendmentsRequest;
 import com.paid.api.resources.amendments.requests.UnifiedAmendmentExecuteRequest;
 import com.paid.api.resources.amendments.requests.UnifiedAmendmentPreviewRequest;
 import com.paid.api.types.AmendmentOptions;
 import com.paid.api.types.AmendmentPlan;
+import com.paid.api.types.CancelScheduledAmendmentResponse;
+import com.paid.api.types.ScheduledAmendmentList;
 import com.paid.api.types.UnifiedAmendmentResponse;
 import java.io.IOException;
 import java.util.concurrent.CompletableFuture;
@@ -43,7 +48,7 @@ public class AsyncRawAmendmentsClient {
     }
 
     /**
-     * Returns which amendments the order admits right now: per-attribute intents and treatment axes with choosable options, defaults, and unavailability reasons, plus the order version, currency, and effective date an amendment request needs.
+     * Returns which amendments the order admits right now, or for an amendment dated <code>effectiveDate</code>: per-attribute intents and treatment axes with choosable options, defaults, and unavailability reasons, plus the order version, currency, and effective date an amendment request needs.
      */
     public CompletableFuture<PaidApiHttpResponse<AmendmentOptions>> getOrderAmendmentOptions(String orderId) {
         return getOrderAmendmentOptions(
@@ -51,7 +56,7 @@ public class AsyncRawAmendmentsClient {
     }
 
     /**
-     * Returns which amendments the order admits right now: per-attribute intents and treatment axes with choosable options, defaults, and unavailability reasons, plus the order version, currency, and effective date an amendment request needs.
+     * Returns which amendments the order admits right now, or for an amendment dated <code>effectiveDate</code>: per-attribute intents and treatment axes with choosable options, defaults, and unavailability reasons, plus the order version, currency, and effective date an amendment request needs.
      */
     public CompletableFuture<PaidApiHttpResponse<AmendmentOptions>> getOrderAmendmentOptions(
             String orderId, GetOrderAmendmentOptionsRequest request) {
@@ -59,18 +64,21 @@ public class AsyncRawAmendmentsClient {
     }
 
     /**
-     * Returns which amendments the order admits right now: per-attribute intents and treatment axes with choosable options, defaults, and unavailability reasons, plus the order version, currency, and effective date an amendment request needs.
+     * Returns which amendments the order admits right now, or for an amendment dated <code>effectiveDate</code>: per-attribute intents and treatment axes with choosable options, defaults, and unavailability reasons, plus the order version, currency, and effective date an amendment request needs.
      */
     public CompletableFuture<PaidApiHttpResponse<AmendmentOptions>> getOrderAmendmentOptions(
             String orderId, GetOrderAmendmentOptionsRequest request, RequestOptions requestOptions) {
-        HttpUrl httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+        HttpUrl.Builder httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
                 .newBuilder()
                 .addPathSegments("orders")
                 .addPathSegment(orderId)
-                .addPathSegments("amendments/options")
-                .build();
+                .addPathSegments("amendments/options");
+        if (request.getEffectiveDate().isPresent()) {
+            QueryStringMapper.addQueryParameter(
+                    httpUrl, "effectiveDate", request.getEffectiveDate().get(), false);
+        }
         Request.Builder _requestBuilder = new Request.Builder()
-                .url(httpUrl)
+                .url(httpUrl.build())
                 .method("GET", null)
                 .headers(Headers.of(clientOptions.headers(requestOptions)))
                 .addHeader("Accept", "application/json");
@@ -286,6 +294,201 @@ public class AsyncRawAmendmentsClient {
                         future.complete(new PaidApiHttpResponse<>(
                                 ObjectMappers.JSON_MAPPER.readValue(
                                         responseBody.string(), UnifiedAmendmentResponse.class),
+                                response));
+                        return;
+                    }
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                    try {
+                        switch (response.code()) {
+                            case 400:
+                                future.completeExceptionally(new BadRequestError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 404:
+                                future.completeExceptionally(new NotFoundError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 409:
+                                future.completeExceptionally(new ConflictError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 500:
+                                future.completeExceptionally(new InternalServerError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                        }
+                    } catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                    }
+                    future.completeExceptionally(new PaidApiApiException(
+                            "Error with status code " + response.code(),
+                            response.code(),
+                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                            response));
+                    return;
+                } catch (IOException e) {
+                    future.completeExceptionally(new PaidApiException("Network error executing HTTP request", e));
+                }
+            }
+
+            @Override
+            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                future.completeExceptionally(new PaidApiException("Network error executing HTTP request", e));
+            }
+        });
+        return future;
+    }
+
+    /**
+     * Every amendment executed with a later <code>effectiveDate</code>, latest effective date first, with its status: scheduled, inEffect or canceled.
+     */
+    public CompletableFuture<PaidApiHttpResponse<ScheduledAmendmentList>> listScheduledOrderAmendments(String orderId) {
+        return listScheduledOrderAmendments(
+                orderId, ListScheduledOrderAmendmentsRequest.builder().build());
+    }
+
+    /**
+     * Every amendment executed with a later <code>effectiveDate</code>, latest effective date first, with its status: scheduled, inEffect or canceled.
+     */
+    public CompletableFuture<PaidApiHttpResponse<ScheduledAmendmentList>> listScheduledOrderAmendments(
+            String orderId, ListScheduledOrderAmendmentsRequest request) {
+        return listScheduledOrderAmendments(orderId, request, null);
+    }
+
+    /**
+     * Every amendment executed with a later <code>effectiveDate</code>, latest effective date first, with its status: scheduled, inEffect or canceled.
+     */
+    public CompletableFuture<PaidApiHttpResponse<ScheduledAmendmentList>> listScheduledOrderAmendments(
+            String orderId, ListScheduledOrderAmendmentsRequest request, RequestOptions requestOptions) {
+        HttpUrl httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("orders")
+                .addPathSegment(orderId)
+                .addPathSegments("amendments/scheduled")
+                .build();
+        Request.Builder _requestBuilder = new Request.Builder()
+                .url(httpUrl)
+                .method("GET", null)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Accept", "application/json");
+        Request okhttpRequest = _requestBuilder.build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        CompletableFuture<PaidApiHttpResponse<ScheduledAmendmentList>> future = new CompletableFuture<>();
+        client.newCall(okhttpRequest).enqueue(new Callback() {
+            @Override
+            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                try (ResponseBody responseBody = response.body()) {
+                    if (response.isSuccessful()) {
+                        future.complete(new PaidApiHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBody.string(), ScheduledAmendmentList.class),
+                                response));
+                        return;
+                    }
+                    String responseBodyString = responseBody != null ? responseBody.string() : "{}";
+                    try {
+                        switch (response.code()) {
+                            case 403:
+                                future.completeExceptionally(new ForbiddenError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 404:
+                                future.completeExceptionally(new NotFoundError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                            case 500:
+                                future.completeExceptionally(new InternalServerError(
+                                        ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                                        response));
+                                return;
+                        }
+                    } catch (JsonProcessingException ignored) {
+                        // unable to map error response, throwing generic error
+                    }
+                    future.completeExceptionally(new PaidApiApiException(
+                            "Error with status code " + response.code(),
+                            response.code(),
+                            ObjectMappers.JSON_MAPPER.readValue(responseBodyString, Object.class),
+                            response));
+                    return;
+                } catch (IOException e) {
+                    future.completeExceptionally(new PaidApiException("Network error executing HTTP request", e));
+                }
+            }
+
+            @Override
+            public void onFailure(@NotNull Call call, @NotNull IOException e) {
+                future.completeExceptionally(new PaidApiException("Network error executing HTTP request", e));
+            }
+        });
+        return future;
+    }
+
+    /**
+     * Undoes a scheduled amendment before its effective date, restoring the order exactly as it was. Where scheduled amendments share lines, cancel the latest first (409 <code>CANCEL_NEWER_SCHEDULED_FIRST</code>). Returns 409 <code>AMENDMENT_ALREADY_IN_EFFECT</code> from its date, <code>AMENDMENT_ALREADY_BILLED</code> once what it set up has billed, and <code>CANCEL_WOULD_NOT_RESTORE_SCHEDULES</code> for an order-term change that canceled later scheduled amendments.
+     */
+    public CompletableFuture<PaidApiHttpResponse<CancelScheduledAmendmentResponse>> cancelScheduledOrderAmendment(
+            String orderId, String amendmentId, CancelScheduledAmendmentRequest request) {
+        return cancelScheduledOrderAmendment(orderId, amendmentId, request, null);
+    }
+
+    /**
+     * Undoes a scheduled amendment before its effective date, restoring the order exactly as it was. Where scheduled amendments share lines, cancel the latest first (409 <code>CANCEL_NEWER_SCHEDULED_FIRST</code>). Returns 409 <code>AMENDMENT_ALREADY_IN_EFFECT</code> from its date, <code>AMENDMENT_ALREADY_BILLED</code> once what it set up has billed, and <code>CANCEL_WOULD_NOT_RESTORE_SCHEDULES</code> for an order-term change that canceled later scheduled amendments.
+     */
+    public CompletableFuture<PaidApiHttpResponse<CancelScheduledAmendmentResponse>> cancelScheduledOrderAmendment(
+            String orderId,
+            String amendmentId,
+            CancelScheduledAmendmentRequest request,
+            RequestOptions requestOptions) {
+        HttpUrl httpUrl = HttpUrl.parse(this.clientOptions.environment().getUrl())
+                .newBuilder()
+                .addPathSegments("orders")
+                .addPathSegment(orderId)
+                .addPathSegments("amendments")
+                .addPathSegment(amendmentId)
+                .addPathSegments("cancel")
+                .build();
+        RequestBody body;
+        try {
+            body = RequestBody.create(
+                    ObjectMappers.JSON_MAPPER.writeValueAsBytes(request), MediaTypes.APPLICATION_JSON);
+        } catch (JsonProcessingException e) {
+            throw new PaidApiException("Failed to serialize request", e);
+        }
+        Request okhttpRequest = new Request.Builder()
+                .url(httpUrl)
+                .method("POST", body)
+                .headers(Headers.of(clientOptions.headers(requestOptions)))
+                .addHeader("Content-Type", "application/json")
+                .addHeader("Accept", "application/json")
+                .build();
+        OkHttpClient client = clientOptions.httpClient();
+        if (requestOptions != null && requestOptions.getTimeout().isPresent()) {
+            client = clientOptions.httpClientWithTimeout(requestOptions);
+        }
+        CompletableFuture<PaidApiHttpResponse<CancelScheduledAmendmentResponse>> future = new CompletableFuture<>();
+        client.newCall(okhttpRequest).enqueue(new Callback() {
+            @Override
+            public void onResponse(@NotNull Call call, @NotNull Response response) throws IOException {
+                try (ResponseBody responseBody = response.body()) {
+                    if (response.isSuccessful()) {
+                        future.complete(new PaidApiHttpResponse<>(
+                                ObjectMappers.JSON_MAPPER.readValue(
+                                        responseBody.string(), CancelScheduledAmendmentResponse.class),
                                 response));
                         return;
                     }
