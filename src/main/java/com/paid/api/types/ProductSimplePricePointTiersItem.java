@@ -22,6 +22,10 @@ import java.util.Optional;
 public final class ProductSimplePricePointTiersItem {
     private final Optional<Integer> flatAmount;
 
+    private final Optional<String> flatAmountDecimal;
+
+    private final Optional<String> unitAmountDecimal;
+
     private final Optional<Double> index;
 
     private final int lowerBound;
@@ -38,6 +42,8 @@ public final class ProductSimplePricePointTiersItem {
 
     private ProductSimplePricePointTiersItem(
             Optional<Integer> flatAmount,
+            Optional<String> flatAmountDecimal,
+            Optional<String> unitAmountDecimal,
             Optional<Double> index,
             int lowerBound,
             Optional<Integer> number,
@@ -46,6 +52,8 @@ public final class ProductSimplePricePointTiersItem {
             Optional<Integer> upperBound,
             Map<String, Object> additionalProperties) {
         this.flatAmount = flatAmount;
+        this.flatAmountDecimal = flatAmountDecimal;
+        this.unitAmountDecimal = unitAmountDecimal;
         this.index = index;
         this.lowerBound = lowerBound;
         this.number = number;
@@ -58,6 +66,22 @@ public final class ProductSimplePricePointTiersItem {
     @JsonProperty("flatAmount")
     public Optional<Integer> getFlatAmount() {
         return flatAmount;
+    }
+
+    /**
+     * @return The tier's flat amount as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: <code>&quot;0.04&quot;</code> is $0.0004. Use it for a price below a cent; when present, it is the price and replaces <code>flatAmount</code>. Only for usage pricing with volume or graduated tiers, when sub-cent pricing is on for your organization. Set it on the product's pricing; a plan can't override it. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.
+     */
+    @JsonProperty("flatAmountDecimal")
+    public Optional<String> getFlatAmountDecimal() {
+        return flatAmountDecimal;
+    }
+
+    /**
+     * @return The tier's price per unit as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: <code>&quot;0.04&quot;</code> is $0.0004. Use it for a price below a cent; when present, it is the price and replaces <code>unitAmount</code>. Only for usage pricing with volume or graduated tiers, when sub-cent pricing is on for your organization. Set it on the product's pricing; a plan can't override it. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.
+     */
+    @JsonProperty("unitAmountDecimal")
+    public Optional<String> getUnitAmountDecimal() {
+        return unitAmountDecimal;
     }
 
     @JsonProperty("index")
@@ -103,6 +127,8 @@ public final class ProductSimplePricePointTiersItem {
 
     private boolean equalTo(ProductSimplePricePointTiersItem other) {
         return flatAmount.equals(other.flatAmount)
+                && flatAmountDecimal.equals(other.flatAmountDecimal)
+                && unitAmountDecimal.equals(other.unitAmountDecimal)
                 && index.equals(other.index)
                 && lowerBound == other.lowerBound
                 && number.equals(other.number)
@@ -115,6 +141,8 @@ public final class ProductSimplePricePointTiersItem {
     public int hashCode() {
         return Objects.hash(
                 this.flatAmount,
+                this.flatAmountDecimal,
+                this.unitAmountDecimal,
                 this.index,
                 this.lowerBound,
                 this.number,
@@ -144,6 +172,20 @@ public final class ProductSimplePricePointTiersItem {
         _FinalStage flatAmount(Optional<Integer> flatAmount);
 
         _FinalStage flatAmount(Integer flatAmount);
+
+        /**
+         * <p>The tier's flat amount as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: <code>&quot;0.04&quot;</code> is $0.0004. Use it for a price below a cent; when present, it is the price and replaces <code>flatAmount</code>. Only for usage pricing with volume or graduated tiers, when sub-cent pricing is on for your organization. Set it on the product's pricing; a plan can't override it. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         */
+        _FinalStage flatAmountDecimal(Optional<String> flatAmountDecimal);
+
+        _FinalStage flatAmountDecimal(String flatAmountDecimal);
+
+        /**
+         * <p>The tier's price per unit as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: <code>&quot;0.04&quot;</code> is $0.0004. Use it for a price below a cent; when present, it is the price and replaces <code>unitAmount</code>. Only for usage pricing with volume or graduated tiers, when sub-cent pricing is on for your organization. Set it on the product's pricing; a plan can't override it. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         */
+        _FinalStage unitAmountDecimal(Optional<String> unitAmountDecimal);
+
+        _FinalStage unitAmountDecimal(String unitAmountDecimal);
 
         _FinalStage index(Optional<Double> index);
 
@@ -180,6 +222,10 @@ public final class ProductSimplePricePointTiersItem {
 
         private Optional<Double> index = Optional.empty();
 
+        private Optional<String> unitAmountDecimal = Optional.empty();
+
+        private Optional<String> flatAmountDecimal = Optional.empty();
+
         private Optional<Integer> flatAmount = Optional.empty();
 
         @JsonAnySetter
@@ -190,6 +236,8 @@ public final class ProductSimplePricePointTiersItem {
         @java.lang.Override
         public Builder from(ProductSimplePricePointTiersItem other) {
             flatAmount(other.getFlatAmount());
+            flatAmountDecimal(other.getFlatAmountDecimal());
+            unitAmountDecimal(other.getUnitAmountDecimal());
             index(other.getIndex());
             lowerBound(other.getLowerBound());
             number(other.getNumber());
@@ -271,6 +319,46 @@ public final class ProductSimplePricePointTiersItem {
             return this;
         }
 
+        /**
+         * <p>The tier's price per unit as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: <code>&quot;0.04&quot;</code> is $0.0004. Use it for a price below a cent; when present, it is the price and replaces <code>unitAmount</code>. Only for usage pricing with volume or graduated tiers, when sub-cent pricing is on for your organization. Set it on the product's pricing; a plan can't override it. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage unitAmountDecimal(String unitAmountDecimal) {
+            this.unitAmountDecimal = Optional.ofNullable(unitAmountDecimal);
+            return this;
+        }
+
+        /**
+         * <p>The tier's price per unit as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: <code>&quot;0.04&quot;</code> is $0.0004. Use it for a price below a cent; when present, it is the price and replaces <code>unitAmount</code>. Only for usage pricing with volume or graduated tiers, when sub-cent pricing is on for your organization. Set it on the product's pricing; a plan can't override it. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "unitAmountDecimal", nulls = Nulls.SKIP)
+        public _FinalStage unitAmountDecimal(Optional<String> unitAmountDecimal) {
+            this.unitAmountDecimal = unitAmountDecimal;
+            return this;
+        }
+
+        /**
+         * <p>The tier's flat amount as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: <code>&quot;0.04&quot;</code> is $0.0004. Use it for a price below a cent; when present, it is the price and replaces <code>flatAmount</code>. Only for usage pricing with volume or graduated tiers, when sub-cent pricing is on for your organization. Set it on the product's pricing; a plan can't override it. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage flatAmountDecimal(String flatAmountDecimal) {
+            this.flatAmountDecimal = Optional.ofNullable(flatAmountDecimal);
+            return this;
+        }
+
+        /**
+         * <p>The tier's flat amount as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: <code>&quot;0.04&quot;</code> is $0.0004. Use it for a price below a cent; when present, it is the price and replaces <code>flatAmount</code>. Only for usage pricing with volume or graduated tiers, when sub-cent pricing is on for your organization. Set it on the product's pricing; a plan can't override it. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "flatAmountDecimal", nulls = Nulls.SKIP)
+        public _FinalStage flatAmountDecimal(Optional<String> flatAmountDecimal) {
+            this.flatAmountDecimal = flatAmountDecimal;
+            return this;
+        }
+
         @java.lang.Override
         public _FinalStage flatAmount(Integer flatAmount) {
             this.flatAmount = Optional.ofNullable(flatAmount);
@@ -288,6 +376,8 @@ public final class ProductSimplePricePointTiersItem {
         public ProductSimplePricePointTiersItem build() {
             return new ProductSimplePricePointTiersItem(
                     flatAmount,
+                    flatAmountDecimal,
+                    unitAmountDecimal,
                     index,
                     lowerBound,
                     number,

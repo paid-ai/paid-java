@@ -55,6 +55,8 @@ public final class UpdateOrderRequest {
 
     private final Optional<Boolean> autoSendPaymentEmails;
 
+    private final Optional<Boolean> showBankDetails;
+
     private final Optional<String> purchaseOrderReference;
 
     private final Map<String, Object> additionalProperties;
@@ -74,6 +76,7 @@ public final class UpdateOrderRequest {
             Optional<Boolean> autoPostInvoices,
             Optional<Boolean> autoSendBillingEmails,
             Optional<Boolean> autoSendPaymentEmails,
+            Optional<Boolean> showBankDetails,
             Optional<String> purchaseOrderReference,
             Map<String, Object> additionalProperties) {
         this.name = name;
@@ -90,6 +93,7 @@ public final class UpdateOrderRequest {
         this.autoPostInvoices = autoPostInvoices;
         this.autoSendBillingEmails = autoSendBillingEmails;
         this.autoSendPaymentEmails = autoSendPaymentEmails;
+        this.showBankDetails = showBankDetails;
         this.purchaseOrderReference = purchaseOrderReference;
         this.additionalProperties = additionalProperties;
     }
@@ -168,6 +172,14 @@ public final class UpdateOrderRequest {
     }
 
     /**
+     * @return Whether the order's invoices include your account's payment instructions. Omitted, the setting is unchanged. The customer's own bank transfer details are shown either way.
+     */
+    @JsonProperty("showBankDetails")
+    public Optional<Boolean> getShowBankDetails() {
+        return showBankDetails;
+    }
+
+    /**
      * @return Purchase order number printed on invoices generated from this order.
      */
     @JsonIgnore
@@ -210,6 +222,7 @@ public final class UpdateOrderRequest {
                 && autoPostInvoices.equals(other.autoPostInvoices)
                 && autoSendBillingEmails.equals(other.autoSendBillingEmails)
                 && autoSendPaymentEmails.equals(other.autoSendPaymentEmails)
+                && showBankDetails.equals(other.showBankDetails)
                 && purchaseOrderReference.equals(other.purchaseOrderReference);
     }
 
@@ -230,6 +243,7 @@ public final class UpdateOrderRequest {
                 this.autoPostInvoices,
                 this.autoSendBillingEmails,
                 this.autoSendPaymentEmails,
+                this.showBankDetails,
                 this.purchaseOrderReference);
     }
 
@@ -272,6 +286,8 @@ public final class UpdateOrderRequest {
 
         private Optional<Boolean> autoSendPaymentEmails = Optional.empty();
 
+        private Optional<Boolean> showBankDetails = Optional.empty();
+
         private Optional<String> purchaseOrderReference = Optional.empty();
 
         @JsonAnySetter
@@ -294,6 +310,7 @@ public final class UpdateOrderRequest {
             autoPostInvoices(other.getAutoPostInvoices());
             autoSendBillingEmails(other.getAutoSendBillingEmails());
             autoSendPaymentEmails(other.getAutoSendPaymentEmails());
+            showBankDetails(other.getShowBankDetails());
             purchaseOrderReference(other.getPurchaseOrderReference());
             return this;
         }
@@ -456,6 +473,20 @@ public final class UpdateOrderRequest {
         }
 
         /**
+         * <p>Whether the order's invoices include your account's payment instructions. Omitted, the setting is unchanged. The customer's own bank transfer details are shown either way.</p>
+         */
+        @JsonSetter(value = "showBankDetails", nulls = Nulls.SKIP)
+        public Builder showBankDetails(Optional<Boolean> showBankDetails) {
+            this.showBankDetails = showBankDetails;
+            return this;
+        }
+
+        public Builder showBankDetails(Boolean showBankDetails) {
+            this.showBankDetails = Optional.ofNullable(showBankDetails);
+            return this;
+        }
+
+        /**
          * <p>Purchase order number printed on invoices generated from this order.</p>
          */
         @JsonSetter(value = "purchaseOrderReference", nulls = Nulls.SKIP)
@@ -496,6 +527,7 @@ public final class UpdateOrderRequest {
                     autoPostInvoices,
                     autoSendBillingEmails,
                     autoSendPaymentEmails,
+                    showBankDetails,
                     purchaseOrderReference,
                     additionalProperties);
         }

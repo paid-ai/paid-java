@@ -5,12 +5,15 @@ package com.paid.api.types;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonSetter;
 import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import com.paid.api.core.Nullable;
+import com.paid.api.core.NullableNonemptyFilter;
 import com.paid.api.core.ObjectMappers;
 import java.util.HashMap;
 import java.util.List;
@@ -24,7 +27,11 @@ import org.jetbrains.annotations.NotNull;
 public final class ProductSimplePricePoint {
     private final String currency;
 
+    private final Optional<ProductSimplePricePointUnitPriceOrigin> unitPriceOrigin;
+
     private final int unitPrice;
+
+    private final Optional<String> unitPriceDecimal;
 
     private final Optional<List<ProductSimplePricePointTiersItem>> tiers;
 
@@ -34,22 +41,30 @@ public final class ProductSimplePricePoint {
 
     private final Optional<Integer> includedQuantity;
 
+    private final Optional<String> minimumChargeDecimal;
+
     private final Map<String, Object> additionalProperties;
 
     private ProductSimplePricePoint(
             String currency,
+            Optional<ProductSimplePricePointUnitPriceOrigin> unitPriceOrigin,
             int unitPrice,
+            Optional<String> unitPriceDecimal,
             Optional<List<ProductSimplePricePointTiersItem>> tiers,
             Optional<Integer> minQuantity,
             Optional<Integer> maxQuantity,
             Optional<Integer> includedQuantity,
+            Optional<String> minimumChargeDecimal,
             Map<String, Object> additionalProperties) {
         this.currency = currency;
+        this.unitPriceOrigin = unitPriceOrigin;
         this.unitPrice = unitPrice;
+        this.unitPriceDecimal = unitPriceDecimal;
         this.tiers = tiers;
         this.minQuantity = minQuantity;
         this.maxQuantity = maxQuantity;
         this.includedQuantity = includedQuantity;
+        this.minimumChargeDecimal = minimumChargeDecimal;
         this.additionalProperties = additionalProperties;
     }
 
@@ -58,9 +73,25 @@ public final class ProductSimplePricePoint {
         return currency;
     }
 
+    /**
+     * @return Send &quot;custom&quot; to replace a saved sub-cent price with the price in this request. Requires sub-cent pricing to be on for your organization. Without it or a unitPriceDecimal, an update keeps a saved sub-cent price while the rate is unchanged, and refuses a change to the rate. You can also replace the price by sending it as unitPriceDecimal. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.
+     */
+    @JsonProperty("unitPriceOrigin")
+    public Optional<ProductSimplePricePointUnitPriceOrigin> getUnitPriceOrigin() {
+        return unitPriceOrigin;
+    }
+
     @JsonProperty("unitPrice")
     public int getUnitPrice() {
         return unitPrice;
+    }
+
+    /**
+     * @return The price per unit as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: <code>&quot;0.04&quot;</code> is $0.0004 per unit. Use it for a usage price below a cent, and keep sending <code>unitPrice</code> as the whole-cent part of the price (<code>0</code> for a price below a cent): when <code>unitPriceDecimal</code> is present, it is the price. Only a usage price per unit or per N units can go below a cent here (tiers use <code>unitAmountDecimal</code>, overage uses <code>overageUnitPricesDecimal</code>); platform, one-time and seat prices are whole cents, on plans too. Requires sub-cent pricing to be on for your organization. An update that leaves this field out keeps a saved sub-cent price while the rate is unchanged, and refuses a change to the rate, unless you send <code>unitPriceOrigin</code> <code>&quot;custom&quot;</code>. To change a sub-cent price to a whole one, send the new price here, such as <code>&quot;500&quot;</code>. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.
+     */
+    @JsonProperty("unitPriceDecimal")
+    public Optional<String> getUnitPriceDecimal() {
+        return unitPriceDecimal;
     }
 
     @JsonProperty("tiers")
@@ -83,6 +114,23 @@ public final class ProductSimplePricePoint {
         return includedQuantity;
     }
 
+    /**
+     * @return The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits. On an update, leave it out to keep the current minimum, or send null to remove it.
+     */
+    @JsonIgnore
+    public Optional<String> getMinimumChargeDecimal() {
+        if (minimumChargeDecimal == null) {
+            return Optional.empty();
+        }
+        return minimumChargeDecimal;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("minimumChargeDecimal")
+    private Optional<String> _getMinimumChargeDecimal() {
+        return minimumChargeDecimal;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -96,17 +144,28 @@ public final class ProductSimplePricePoint {
 
     private boolean equalTo(ProductSimplePricePoint other) {
         return currency.equals(other.currency)
+                && unitPriceOrigin.equals(other.unitPriceOrigin)
                 && unitPrice == other.unitPrice
+                && unitPriceDecimal.equals(other.unitPriceDecimal)
                 && tiers.equals(other.tiers)
                 && minQuantity.equals(other.minQuantity)
                 && maxQuantity.equals(other.maxQuantity)
-                && includedQuantity.equals(other.includedQuantity);
+                && includedQuantity.equals(other.includedQuantity)
+                && minimumChargeDecimal.equals(other.minimumChargeDecimal);
     }
 
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
-                this.currency, this.unitPrice, this.tiers, this.minQuantity, this.maxQuantity, this.includedQuantity);
+                this.currency,
+                this.unitPriceOrigin,
+                this.unitPrice,
+                this.unitPriceDecimal,
+                this.tiers,
+                this.minQuantity,
+                this.maxQuantity,
+                this.includedQuantity,
+                this.minimumChargeDecimal);
     }
 
     @java.lang.Override
@@ -131,6 +190,20 @@ public final class ProductSimplePricePoint {
     public interface _FinalStage {
         ProductSimplePricePoint build();
 
+        /**
+         * <p>Send &quot;custom&quot; to replace a saved sub-cent price with the price in this request. Requires sub-cent pricing to be on for your organization. Without it or a unitPriceDecimal, an update keeps a saved sub-cent price while the rate is unchanged, and refuses a change to the rate. You can also replace the price by sending it as unitPriceDecimal. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         */
+        _FinalStage unitPriceOrigin(Optional<ProductSimplePricePointUnitPriceOrigin> unitPriceOrigin);
+
+        _FinalStage unitPriceOrigin(ProductSimplePricePointUnitPriceOrigin unitPriceOrigin);
+
+        /**
+         * <p>The price per unit as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: <code>&quot;0.04&quot;</code> is $0.0004 per unit. Use it for a usage price below a cent, and keep sending <code>unitPrice</code> as the whole-cent part of the price (<code>0</code> for a price below a cent): when <code>unitPriceDecimal</code> is present, it is the price. Only a usage price per unit or per N units can go below a cent here (tiers use <code>unitAmountDecimal</code>, overage uses <code>overageUnitPricesDecimal</code>); platform, one-time and seat prices are whole cents, on plans too. Requires sub-cent pricing to be on for your organization. An update that leaves this field out keeps a saved sub-cent price while the rate is unchanged, and refuses a change to the rate, unless you send <code>unitPriceOrigin</code> <code>&quot;custom&quot;</code>. To change a sub-cent price to a whole one, send the new price here, such as <code>&quot;500&quot;</code>. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         */
+        _FinalStage unitPriceDecimal(Optional<String> unitPriceDecimal);
+
+        _FinalStage unitPriceDecimal(String unitPriceDecimal);
+
         _FinalStage tiers(Optional<List<ProductSimplePricePointTiersItem>> tiers);
 
         _FinalStage tiers(List<ProductSimplePricePointTiersItem> tiers);
@@ -146,6 +219,15 @@ public final class ProductSimplePricePoint {
         _FinalStage includedQuantity(Optional<Integer> includedQuantity);
 
         _FinalStage includedQuantity(Integer includedQuantity);
+
+        /**
+         * <p>The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits. On an update, leave it out to keep the current minimum, or send null to remove it.</p>
+         */
+        _FinalStage minimumChargeDecimal(Optional<String> minimumChargeDecimal);
+
+        _FinalStage minimumChargeDecimal(String minimumChargeDecimal);
+
+        _FinalStage minimumChargeDecimal(Nullable<String> minimumChargeDecimal);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -153,6 +235,8 @@ public final class ProductSimplePricePoint {
         private String currency;
 
         private int unitPrice;
+
+        private Optional<String> minimumChargeDecimal = Optional.empty();
 
         private Optional<Integer> includedQuantity = Optional.empty();
 
@@ -162,6 +246,10 @@ public final class ProductSimplePricePoint {
 
         private Optional<List<ProductSimplePricePointTiersItem>> tiers = Optional.empty();
 
+        private Optional<String> unitPriceDecimal = Optional.empty();
+
+        private Optional<ProductSimplePricePointUnitPriceOrigin> unitPriceOrigin = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -170,11 +258,14 @@ public final class ProductSimplePricePoint {
         @java.lang.Override
         public Builder from(ProductSimplePricePoint other) {
             currency(other.getCurrency());
+            unitPriceOrigin(other.getUnitPriceOrigin());
             unitPrice(other.getUnitPrice());
+            unitPriceDecimal(other.getUnitPriceDecimal());
             tiers(other.getTiers());
             minQuantity(other.getMinQuantity());
             maxQuantity(other.getMaxQuantity());
             includedQuantity(other.getIncludedQuantity());
+            minimumChargeDecimal(other.getMinimumChargeDecimal());
             return this;
         }
 
@@ -189,6 +280,42 @@ public final class ProductSimplePricePoint {
         @JsonSetter("unitPrice")
         public _FinalStage unitPrice(int unitPrice) {
             this.unitPrice = unitPrice;
+            return this;
+        }
+
+        /**
+         * <p>The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits. On an update, leave it out to keep the current minimum, or send null to remove it.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage minimumChargeDecimal(Nullable<String> minimumChargeDecimal) {
+            if (minimumChargeDecimal.isNull()) {
+                this.minimumChargeDecimal = null;
+            } else if (minimumChargeDecimal.isEmpty()) {
+                this.minimumChargeDecimal = Optional.empty();
+            } else {
+                this.minimumChargeDecimal = Optional.of(minimumChargeDecimal.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits. On an update, leave it out to keep the current minimum, or send null to remove it.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage minimumChargeDecimal(String minimumChargeDecimal) {
+            this.minimumChargeDecimal = Optional.ofNullable(minimumChargeDecimal);
+            return this;
+        }
+
+        /**
+         * <p>The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits. On an update, leave it out to keep the current minimum, or send null to remove it.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "minimumChargeDecimal", nulls = Nulls.SKIP)
+        public _FinalStage minimumChargeDecimal(Optional<String> minimumChargeDecimal) {
+            this.minimumChargeDecimal = minimumChargeDecimal;
             return this;
         }
 
@@ -244,10 +371,59 @@ public final class ProductSimplePricePoint {
             return this;
         }
 
+        /**
+         * <p>The price per unit as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: <code>&quot;0.04&quot;</code> is $0.0004 per unit. Use it for a usage price below a cent, and keep sending <code>unitPrice</code> as the whole-cent part of the price (<code>0</code> for a price below a cent): when <code>unitPriceDecimal</code> is present, it is the price. Only a usage price per unit or per N units can go below a cent here (tiers use <code>unitAmountDecimal</code>, overage uses <code>overageUnitPricesDecimal</code>); platform, one-time and seat prices are whole cents, on plans too. Requires sub-cent pricing to be on for your organization. An update that leaves this field out keeps a saved sub-cent price while the rate is unchanged, and refuses a change to the rate, unless you send <code>unitPriceOrigin</code> <code>&quot;custom&quot;</code>. To change a sub-cent price to a whole one, send the new price here, such as <code>&quot;500&quot;</code>. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage unitPriceDecimal(String unitPriceDecimal) {
+            this.unitPriceDecimal = Optional.ofNullable(unitPriceDecimal);
+            return this;
+        }
+
+        /**
+         * <p>The price per unit as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: <code>&quot;0.04&quot;</code> is $0.0004 per unit. Use it for a usage price below a cent, and keep sending <code>unitPrice</code> as the whole-cent part of the price (<code>0</code> for a price below a cent): when <code>unitPriceDecimal</code> is present, it is the price. Only a usage price per unit or per N units can go below a cent here (tiers use <code>unitAmountDecimal</code>, overage uses <code>overageUnitPricesDecimal</code>); platform, one-time and seat prices are whole cents, on plans too. Requires sub-cent pricing to be on for your organization. An update that leaves this field out keeps a saved sub-cent price while the rate is unchanged, and refuses a change to the rate, unless you send <code>unitPriceOrigin</code> <code>&quot;custom&quot;</code>. To change a sub-cent price to a whole one, send the new price here, such as <code>&quot;500&quot;</code>. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "unitPriceDecimal", nulls = Nulls.SKIP)
+        public _FinalStage unitPriceDecimal(Optional<String> unitPriceDecimal) {
+            this.unitPriceDecimal = unitPriceDecimal;
+            return this;
+        }
+
+        /**
+         * <p>Send &quot;custom&quot; to replace a saved sub-cent price with the price in this request. Requires sub-cent pricing to be on for your organization. Without it or a unitPriceDecimal, an update keeps a saved sub-cent price while the rate is unchanged, and refuses a change to the rate. You can also replace the price by sending it as unitPriceDecimal. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage unitPriceOrigin(ProductSimplePricePointUnitPriceOrigin unitPriceOrigin) {
+            this.unitPriceOrigin = Optional.ofNullable(unitPriceOrigin);
+            return this;
+        }
+
+        /**
+         * <p>Send &quot;custom&quot; to replace a saved sub-cent price with the price in this request. Requires sub-cent pricing to be on for your organization. Without it or a unitPriceDecimal, an update keeps a saved sub-cent price while the rate is unchanged, and refuses a change to the rate. You can also replace the price by sending it as unitPriceDecimal. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "unitPriceOrigin", nulls = Nulls.SKIP)
+        public _FinalStage unitPriceOrigin(Optional<ProductSimplePricePointUnitPriceOrigin> unitPriceOrigin) {
+            this.unitPriceOrigin = unitPriceOrigin;
+            return this;
+        }
+
         @java.lang.Override
         public ProductSimplePricePoint build() {
             return new ProductSimplePricePoint(
-                    currency, unitPrice, tiers, minQuantity, maxQuantity, includedQuantity, additionalProperties);
+                    currency,
+                    unitPriceOrigin,
+                    unitPrice,
+                    unitPriceDecimal,
+                    tiers,
+                    minQuantity,
+                    maxQuantity,
+                    includedQuantity,
+                    minimumChargeDecimal,
+                    additionalProperties);
         }
     }
 }

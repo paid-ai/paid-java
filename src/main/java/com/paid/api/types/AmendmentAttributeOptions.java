@@ -80,7 +80,7 @@ public final class AmendmentAttributeOptions {
     }
 
     /**
-     * @return Set when this attribute cannot be amended, for example seat-based charges.
+     * @return Set when this attribute cannot be amended, for example seat-based charges, or, in options for a later date, metered usage or credits a scheduled amendment cannot change yet.
      */
     @JsonProperty("lockedReason")
     public Optional<String> getLockedReason() {
@@ -153,7 +153,7 @@ public final class AmendmentAttributeOptions {
         _FinalStage addAllIntents(List<AmendmentIntentOptions> intents);
 
         /**
-         * <p>Set when this attribute cannot be amended, for example seat-based charges.</p>
+         * <p>Set when this attribute cannot be amended, for example seat-based charges, or, in options for a later date, metered usage or credits a scheduled amendment cannot change yet.</p>
          */
         _FinalStage lockedReason(Optional<String> lockedReason);
 
@@ -220,7 +220,7 @@ public final class AmendmentAttributeOptions {
         }
 
         /**
-         * <p>Set when this attribute cannot be amended, for example seat-based charges.</p>
+         * <p>Set when this attribute cannot be amended, for example seat-based charges, or, in options for a later date, metered usage or credits a scheduled amendment cannot change yet.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -230,7 +230,7 @@ public final class AmendmentAttributeOptions {
         }
 
         /**
-         * <p>Set when this attribute cannot be amended, for example seat-based charges.</p>
+         * <p>Set when this attribute cannot be amended, for example seat-based charges, or, in options for a later date, metered usage or credits a scheduled amendment cannot change yet.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "lockedReason", nulls = Nulls.SKIP)
