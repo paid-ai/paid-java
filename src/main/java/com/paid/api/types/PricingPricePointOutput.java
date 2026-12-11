@@ -26,6 +26,8 @@ public final class PricingPricePointOutput {
 
     private final double unitPrice;
 
+    private final Optional<String> unitPriceDecimal;
+
     private final Optional<List<PricingTierOutput>> tiers;
 
     private final Optional<Double> minQuantity;
@@ -34,22 +36,28 @@ public final class PricingPricePointOutput {
 
     private final Optional<Double> includedQuantity;
 
+    private final Optional<String> minimumChargeDecimal;
+
     private final Map<String, Object> additionalProperties;
 
     private PricingPricePointOutput(
             String currency,
             double unitPrice,
+            Optional<String> unitPriceDecimal,
             Optional<List<PricingTierOutput>> tiers,
             Optional<Double> minQuantity,
             Optional<Double> maxQuantity,
             Optional<Double> includedQuantity,
+            Optional<String> minimumChargeDecimal,
             Map<String, Object> additionalProperties) {
         this.currency = currency;
         this.unitPrice = unitPrice;
+        this.unitPriceDecimal = unitPriceDecimal;
         this.tiers = tiers;
         this.minQuantity = minQuantity;
         this.maxQuantity = maxQuantity;
         this.includedQuantity = includedQuantity;
+        this.minimumChargeDecimal = minimumChargeDecimal;
         this.additionalProperties = additionalProperties;
     }
 
@@ -61,6 +69,14 @@ public final class PricingPricePointOutput {
     @JsonProperty("unitPrice")
     public double getUnitPrice() {
         return unitPrice;
+    }
+
+    /**
+     * @return The price per unit when it has a fraction of a cent, as exact decimal text in the currency's smallest unit (cents for USD): <code>&quot;0.04&quot;</code> is $0.0004 per unit. When present, it is the price: read it instead of <code>unitPrice</code>. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.
+     */
+    @JsonProperty("unitPriceDecimal")
+    public Optional<String> getUnitPriceDecimal() {
+        return unitPriceDecimal;
     }
 
     @JsonProperty("tiers")
@@ -83,6 +99,14 @@ public final class PricingPricePointOutput {
         return includedQuantity;
     }
 
+    /**
+     * @return The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits.
+     */
+    @JsonProperty("minimumChargeDecimal")
+    public Optional<String> getMinimumChargeDecimal() {
+        return minimumChargeDecimal;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -97,16 +121,25 @@ public final class PricingPricePointOutput {
     private boolean equalTo(PricingPricePointOutput other) {
         return currency.equals(other.currency)
                 && unitPrice == other.unitPrice
+                && unitPriceDecimal.equals(other.unitPriceDecimal)
                 && tiers.equals(other.tiers)
                 && minQuantity.equals(other.minQuantity)
                 && maxQuantity.equals(other.maxQuantity)
-                && includedQuantity.equals(other.includedQuantity);
+                && includedQuantity.equals(other.includedQuantity)
+                && minimumChargeDecimal.equals(other.minimumChargeDecimal);
     }
 
     @java.lang.Override
     public int hashCode() {
         return Objects.hash(
-                this.currency, this.unitPrice, this.tiers, this.minQuantity, this.maxQuantity, this.includedQuantity);
+                this.currency,
+                this.unitPrice,
+                this.unitPriceDecimal,
+                this.tiers,
+                this.minQuantity,
+                this.maxQuantity,
+                this.includedQuantity,
+                this.minimumChargeDecimal);
     }
 
     @java.lang.Override
@@ -131,6 +164,13 @@ public final class PricingPricePointOutput {
     public interface _FinalStage {
         PricingPricePointOutput build();
 
+        /**
+         * <p>The price per unit when it has a fraction of a cent, as exact decimal text in the currency's smallest unit (cents for USD): <code>&quot;0.04&quot;</code> is $0.0004 per unit. When present, it is the price: read it instead of <code>unitPrice</code>. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         */
+        _FinalStage unitPriceDecimal(Optional<String> unitPriceDecimal);
+
+        _FinalStage unitPriceDecimal(String unitPriceDecimal);
+
         _FinalStage tiers(Optional<List<PricingTierOutput>> tiers);
 
         _FinalStage tiers(List<PricingTierOutput> tiers);
@@ -146,6 +186,13 @@ public final class PricingPricePointOutput {
         _FinalStage includedQuantity(Optional<Double> includedQuantity);
 
         _FinalStage includedQuantity(Double includedQuantity);
+
+        /**
+         * <p>The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits.</p>
+         */
+        _FinalStage minimumChargeDecimal(Optional<String> minimumChargeDecimal);
+
+        _FinalStage minimumChargeDecimal(String minimumChargeDecimal);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -154,6 +201,8 @@ public final class PricingPricePointOutput {
 
         private double unitPrice;
 
+        private Optional<String> minimumChargeDecimal = Optional.empty();
+
         private Optional<Double> includedQuantity = Optional.empty();
 
         private Optional<Double> maxQuantity = Optional.empty();
@@ -161,6 +210,8 @@ public final class PricingPricePointOutput {
         private Optional<Double> minQuantity = Optional.empty();
 
         private Optional<List<PricingTierOutput>> tiers = Optional.empty();
+
+        private Optional<String> unitPriceDecimal = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -171,10 +222,12 @@ public final class PricingPricePointOutput {
         public Builder from(PricingPricePointOutput other) {
             currency(other.getCurrency());
             unitPrice(other.getUnitPrice());
+            unitPriceDecimal(other.getUnitPriceDecimal());
             tiers(other.getTiers());
             minQuantity(other.getMinQuantity());
             maxQuantity(other.getMaxQuantity());
             includedQuantity(other.getIncludedQuantity());
+            minimumChargeDecimal(other.getMinimumChargeDecimal());
             return this;
         }
 
@@ -189,6 +242,26 @@ public final class PricingPricePointOutput {
         @JsonSetter("unitPrice")
         public _FinalStage unitPrice(double unitPrice) {
             this.unitPrice = unitPrice;
+            return this;
+        }
+
+        /**
+         * <p>The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage minimumChargeDecimal(String minimumChargeDecimal) {
+            this.minimumChargeDecimal = Optional.ofNullable(minimumChargeDecimal);
+            return this;
+        }
+
+        /**
+         * <p>The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "minimumChargeDecimal", nulls = Nulls.SKIP)
+        public _FinalStage minimumChargeDecimal(Optional<String> minimumChargeDecimal) {
+            this.minimumChargeDecimal = minimumChargeDecimal;
             return this;
         }
 
@@ -244,10 +317,38 @@ public final class PricingPricePointOutput {
             return this;
         }
 
+        /**
+         * <p>The price per unit when it has a fraction of a cent, as exact decimal text in the currency's smallest unit (cents for USD): <code>&quot;0.04&quot;</code> is $0.0004 per unit. When present, it is the price: read it instead of <code>unitPrice</code>. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage unitPriceDecimal(String unitPriceDecimal) {
+            this.unitPriceDecimal = Optional.ofNullable(unitPriceDecimal);
+            return this;
+        }
+
+        /**
+         * <p>The price per unit when it has a fraction of a cent, as exact decimal text in the currency's smallest unit (cents for USD): <code>&quot;0.04&quot;</code> is $0.0004 per unit. When present, it is the price: read it instead of <code>unitPrice</code>. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "unitPriceDecimal", nulls = Nulls.SKIP)
+        public _FinalStage unitPriceDecimal(Optional<String> unitPriceDecimal) {
+            this.unitPriceDecimal = unitPriceDecimal;
+            return this;
+        }
+
         @java.lang.Override
         public PricingPricePointOutput build() {
             return new PricingPricePointOutput(
-                    currency, unitPrice, tiers, minQuantity, maxQuantity, includedQuantity, additionalProperties);
+                    currency,
+                    unitPrice,
+                    unitPriceDecimal,
+                    tiers,
+                    minQuantity,
+                    maxQuantity,
+                    includedQuantity,
+                    minimumChargeDecimal,
+                    additionalProperties);
         }
     }
 }

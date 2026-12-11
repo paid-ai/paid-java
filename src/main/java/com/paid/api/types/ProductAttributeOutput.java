@@ -63,6 +63,9 @@ public final class ProductAttributeOutput {
         return name;
     }
 
+    /**
+     * @return False when the attribute is no longer sold: orders that already have it keep it, and new orders cannot add it.
+     */
     @JsonProperty("active")
     public boolean getActive() {
         return active;
@@ -131,6 +134,9 @@ public final class ProductAttributeOutput {
     }
 
     public interface ActiveStage {
+        /**
+         * <p>False when the attribute is no longer sold: orders that already have it keep it, and new orders cannot add it.</p>
+         */
         _FinalStage active(boolean active);
     }
 
@@ -191,6 +197,11 @@ public final class ProductAttributeOutput {
             return this;
         }
 
+        /**
+         * <p>False when the attribute is no longer sold: orders that already have it keep it, and new orders cannot add it.</p>
+         * <p>False when the attribute is no longer sold: orders that already have it keep it, and new orders cannot add it.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         @JsonSetter("active")
         public _FinalStage active(boolean active) {

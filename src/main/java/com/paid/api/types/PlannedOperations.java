@@ -31,6 +31,8 @@ public final class PlannedOperations {
 
     private final Optional<PlannedOrderTerm> orderTerm;
 
+    private final Optional<List<PlannedPendingProration>> pendingProrations;
+
     private final Map<String, Object> additionalProperties;
 
     private PlannedOperations(
@@ -39,12 +41,14 @@ public final class PlannedOperations {
             Optional<List<PlannedCopy>> copies,
             Optional<List<PlannedAdd>> adds,
             Optional<PlannedOrderTerm> orderTerm,
+            Optional<List<PlannedPendingProration>> pendingProrations,
             Map<String, Object> additionalProperties) {
         this.ends = ends;
         this.replaces = replaces;
         this.copies = copies;
         this.adds = adds;
         this.orderTerm = orderTerm;
+        this.pendingProrations = pendingProrations;
         this.additionalProperties = additionalProperties;
     }
 
@@ -73,6 +77,11 @@ public final class PlannedOperations {
         return orderTerm;
     }
 
+    @JsonProperty("pendingProrations")
+    public Optional<List<PlannedPendingProration>> getPendingProrations() {
+        return pendingProrations;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -89,12 +98,13 @@ public final class PlannedOperations {
                 && replaces.equals(other.replaces)
                 && copies.equals(other.copies)
                 && adds.equals(other.adds)
-                && orderTerm.equals(other.orderTerm);
+                && orderTerm.equals(other.orderTerm)
+                && pendingProrations.equals(other.pendingProrations);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.ends, this.replaces, this.copies, this.adds, this.orderTerm);
+        return Objects.hash(this.ends, this.replaces, this.copies, this.adds, this.orderTerm, this.pendingProrations);
     }
 
     @java.lang.Override
@@ -118,6 +128,8 @@ public final class PlannedOperations {
 
         private Optional<PlannedOrderTerm> orderTerm = Optional.empty();
 
+        private Optional<List<PlannedPendingProration>> pendingProrations = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -129,6 +141,7 @@ public final class PlannedOperations {
             copies(other.getCopies());
             adds(other.getAdds());
             orderTerm(other.getOrderTerm());
+            pendingProrations(other.getPendingProrations());
             return this;
         }
 
@@ -187,8 +200,20 @@ public final class PlannedOperations {
             return this;
         }
 
+        @JsonSetter(value = "pendingProrations", nulls = Nulls.SKIP)
+        public Builder pendingProrations(Optional<List<PlannedPendingProration>> pendingProrations) {
+            this.pendingProrations = pendingProrations;
+            return this;
+        }
+
+        public Builder pendingProrations(List<PlannedPendingProration> pendingProrations) {
+            this.pendingProrations = Optional.ofNullable(pendingProrations);
+            return this;
+        }
+
         public PlannedOperations build() {
-            return new PlannedOperations(ends, replaces, copies, adds, orderTerm, additionalProperties);
+            return new PlannedOperations(
+                    ends, replaces, copies, adds, orderTerm, pendingProrations, additionalProperties);
         }
     }
 }

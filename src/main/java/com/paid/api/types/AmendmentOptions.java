@@ -31,6 +31,10 @@ public final class AmendmentOptions {
 
     private final String effectiveDate;
 
+    private final Optional<Boolean> scheduled;
+
+    private final Optional<List<AmendmentLineChangedLater>> linesChangedLater;
+
     private final boolean amendable;
 
     private final Optional<String> notAmendableCode;
@@ -45,6 +49,8 @@ public final class AmendmentOptions {
 
     private final Optional<AmendmentIntentOptions> orderTerm;
 
+    private final Optional<AmendmentOrderTermRefusal> orderTermRefused;
+
     private final Optional<String> currentPeriodEnd;
 
     private final Map<String, Object> additionalProperties;
@@ -54,6 +60,8 @@ public final class AmendmentOptions {
             double orderVersion,
             String currency,
             String effectiveDate,
+            Optional<Boolean> scheduled,
+            Optional<List<AmendmentLineChangedLater>> linesChangedLater,
             boolean amendable,
             Optional<String> notAmendableCode,
             Optional<String> notAmendableReason,
@@ -61,12 +69,15 @@ public final class AmendmentOptions {
             AmendmentAddAttributeOptions addAttribute,
             Optional<Boolean> stubPeriodExists,
             Optional<AmendmentIntentOptions> orderTerm,
+            Optional<AmendmentOrderTermRefusal> orderTermRefused,
             Optional<String> currentPeriodEnd,
             Map<String, Object> additionalProperties) {
         this.orderId = orderId;
         this.orderVersion = orderVersion;
         this.currency = currency;
         this.effectiveDate = effectiveDate;
+        this.scheduled = scheduled;
+        this.linesChangedLater = linesChangedLater;
         this.amendable = amendable;
         this.notAmendableCode = notAmendableCode;
         this.notAmendableReason = notAmendableReason;
@@ -74,6 +85,7 @@ public final class AmendmentOptions {
         this.addAttribute = addAttribute;
         this.stubPeriodExists = stubPeriodExists;
         this.orderTerm = orderTerm;
+        this.orderTermRefused = orderTermRefused;
         this.currentPeriodEnd = currentPeriodEnd;
         this.additionalProperties = additionalProperties;
     }
@@ -103,11 +115,27 @@ public final class AmendmentOptions {
     }
 
     /**
-     * @return When an amendment submitted now takes effect.
+     * @return When an amendment submitted with these options takes effect: now, or the later day passed as <code>effectiveDate</code>.
      */
     @JsonProperty("effectiveDate")
     public String getEffectiveDate() {
         return effectiveDate;
+    }
+
+    /**
+     * @return True when asked for a later day: lines and choices are the order as of that date, after every amendment scheduled before it (its new lines included).
+     */
+    @JsonProperty("scheduled")
+    public Optional<Boolean> getScheduled() {
+        return scheduled;
+    }
+
+    /**
+     * @return Lines an amendment scheduled after <code>effectiveDate</code> already ends: date a change to them on or after that date, or cancel that amendment first.
+     */
+    @JsonProperty("linesChangedLater")
+    public Optional<List<AmendmentLineChangedLater>> getLinesChangedLater() {
+        return linesChangedLater;
     }
 
     /**
@@ -157,6 +185,11 @@ public final class AmendmentOptions {
         return orderTerm;
     }
 
+    @JsonProperty("orderTermRefused")
+    public Optional<AmendmentOrderTermRefusal> getOrderTermRefused() {
+        return orderTermRefused;
+    }
+
     /**
      * @return Last day of the current billing period. Natural cancel-renewal target.
      */
@@ -181,6 +214,8 @@ public final class AmendmentOptions {
                 && orderVersion == other.orderVersion
                 && currency.equals(other.currency)
                 && effectiveDate.equals(other.effectiveDate)
+                && scheduled.equals(other.scheduled)
+                && linesChangedLater.equals(other.linesChangedLater)
                 && amendable == other.amendable
                 && notAmendableCode.equals(other.notAmendableCode)
                 && notAmendableReason.equals(other.notAmendableReason)
@@ -188,6 +223,7 @@ public final class AmendmentOptions {
                 && addAttribute.equals(other.addAttribute)
                 && stubPeriodExists.equals(other.stubPeriodExists)
                 && orderTerm.equals(other.orderTerm)
+                && orderTermRefused.equals(other.orderTermRefused)
                 && currentPeriodEnd.equals(other.currentPeriodEnd);
     }
 
@@ -198,6 +234,8 @@ public final class AmendmentOptions {
                 this.orderVersion,
                 this.currency,
                 this.effectiveDate,
+                this.scheduled,
+                this.linesChangedLater,
                 this.amendable,
                 this.notAmendableCode,
                 this.notAmendableReason,
@@ -205,6 +243,7 @@ public final class AmendmentOptions {
                 this.addAttribute,
                 this.stubPeriodExists,
                 this.orderTerm,
+                this.orderTermRefused,
                 this.currentPeriodEnd);
     }
 
@@ -242,7 +281,7 @@ public final class AmendmentOptions {
 
     public interface EffectiveDateStage {
         /**
-         * <p>When an amendment submitted now takes effect.</p>
+         * <p>When an amendment submitted with these options takes effect: now, or the later day passed as <code>effectiveDate</code>.</p>
          */
         AmendableStage effectiveDate(@NotNull String effectiveDate);
     }
@@ -260,6 +299,20 @@ public final class AmendmentOptions {
 
     public interface _FinalStage {
         AmendmentOptions build();
+
+        /**
+         * <p>True when asked for a later day: lines and choices are the order as of that date, after every amendment scheduled before it (its new lines included).</p>
+         */
+        _FinalStage scheduled(Optional<Boolean> scheduled);
+
+        _FinalStage scheduled(Boolean scheduled);
+
+        /**
+         * <p>Lines an amendment scheduled after <code>effectiveDate</code> already ends: date a change to them on or after that date, or cancel that amendment first.</p>
+         */
+        _FinalStage linesChangedLater(Optional<List<AmendmentLineChangedLater>> linesChangedLater);
+
+        _FinalStage linesChangedLater(List<AmendmentLineChangedLater> linesChangedLater);
 
         /**
          * <p>Machine-readable reason when <code>amendable</code> is false.</p>
@@ -292,6 +345,10 @@ public final class AmendmentOptions {
 
         _FinalStage orderTerm(AmendmentIntentOptions orderTerm);
 
+        _FinalStage orderTermRefused(Optional<AmendmentOrderTermRefusal> orderTermRefused);
+
+        _FinalStage orderTermRefused(AmendmentOrderTermRefusal orderTermRefused);
+
         /**
          * <p>Last day of the current billing period. Natural cancel-renewal target.</p>
          */
@@ -323,6 +380,8 @@ public final class AmendmentOptions {
 
         private Optional<String> currentPeriodEnd = Optional.empty();
 
+        private Optional<AmendmentOrderTermRefusal> orderTermRefused = Optional.empty();
+
         private Optional<AmendmentIntentOptions> orderTerm = Optional.empty();
 
         private Optional<Boolean> stubPeriodExists = Optional.empty();
@@ -332,6 +391,10 @@ public final class AmendmentOptions {
         private Optional<String> notAmendableReason = Optional.empty();
 
         private Optional<String> notAmendableCode = Optional.empty();
+
+        private Optional<List<AmendmentLineChangedLater>> linesChangedLater = Optional.empty();
+
+        private Optional<Boolean> scheduled = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -344,6 +407,8 @@ public final class AmendmentOptions {
             orderVersion(other.getOrderVersion());
             currency(other.getCurrency());
             effectiveDate(other.getEffectiveDate());
+            scheduled(other.getScheduled());
+            linesChangedLater(other.getLinesChangedLater());
             amendable(other.getAmendable());
             notAmendableCode(other.getNotAmendableCode());
             notAmendableReason(other.getNotAmendableReason());
@@ -351,6 +416,7 @@ public final class AmendmentOptions {
             addAttribute(other.getAddAttribute());
             stubPeriodExists(other.getStubPeriodExists());
             orderTerm(other.getOrderTerm());
+            orderTermRefused(other.getOrderTermRefused());
             currentPeriodEnd(other.getCurrentPeriodEnd());
             return this;
         }
@@ -392,8 +458,8 @@ public final class AmendmentOptions {
         }
 
         /**
-         * <p>When an amendment submitted now takes effect.</p>
-         * <p>When an amendment submitted now takes effect.</p>
+         * <p>When an amendment submitted with these options takes effect: now, or the later day passed as <code>effectiveDate</code>.</p>
+         * <p>When an amendment submitted with these options takes effect: now, or the later day passed as <code>effectiveDate</code>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -439,6 +505,19 @@ public final class AmendmentOptions {
         @JsonSetter(value = "currentPeriodEnd", nulls = Nulls.SKIP)
         public _FinalStage currentPeriodEnd(Optional<String> currentPeriodEnd) {
             this.currentPeriodEnd = currentPeriodEnd;
+            return this;
+        }
+
+        @java.lang.Override
+        public _FinalStage orderTermRefused(AmendmentOrderTermRefusal orderTermRefused) {
+            this.orderTermRefused = Optional.ofNullable(orderTermRefused);
+            return this;
+        }
+
+        @java.lang.Override
+        @JsonSetter(value = "orderTermRefused", nulls = Nulls.SKIP)
+        public _FinalStage orderTermRefused(Optional<AmendmentOrderTermRefusal> orderTermRefused) {
+            this.orderTermRefused = orderTermRefused;
             return this;
         }
 
@@ -535,6 +614,46 @@ public final class AmendmentOptions {
             return this;
         }
 
+        /**
+         * <p>Lines an amendment scheduled after <code>effectiveDate</code> already ends: date a change to them on or after that date, or cancel that amendment first.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage linesChangedLater(List<AmendmentLineChangedLater> linesChangedLater) {
+            this.linesChangedLater = Optional.ofNullable(linesChangedLater);
+            return this;
+        }
+
+        /**
+         * <p>Lines an amendment scheduled after <code>effectiveDate</code> already ends: date a change to them on or after that date, or cancel that amendment first.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "linesChangedLater", nulls = Nulls.SKIP)
+        public _FinalStage linesChangedLater(Optional<List<AmendmentLineChangedLater>> linesChangedLater) {
+            this.linesChangedLater = linesChangedLater;
+            return this;
+        }
+
+        /**
+         * <p>True when asked for a later day: lines and choices are the order as of that date, after every amendment scheduled before it (its new lines included).</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage scheduled(Boolean scheduled) {
+            this.scheduled = Optional.ofNullable(scheduled);
+            return this;
+        }
+
+        /**
+         * <p>True when asked for a later day: lines and choices are the order as of that date, after every amendment scheduled before it (its new lines included).</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "scheduled", nulls = Nulls.SKIP)
+        public _FinalStage scheduled(Optional<Boolean> scheduled) {
+            this.scheduled = scheduled;
+            return this;
+        }
+
         @java.lang.Override
         public AmendmentOptions build() {
             return new AmendmentOptions(
@@ -542,6 +661,8 @@ public final class AmendmentOptions {
                     orderVersion,
                     currency,
                     effectiveDate,
+                    scheduled,
+                    linesChangedLater,
                     amendable,
                     notAmendableCode,
                     notAmendableReason,
@@ -549,6 +670,7 @@ public final class AmendmentOptions {
                     addAttribute,
                     stubPeriodExists,
                     orderTerm,
+                    orderTermRefused,
                     currentPeriodEnd,
                     additionalProperties);
         }

@@ -29,6 +29,8 @@ import org.jetbrains.annotations.NotNull;
 public final class Order {
     private final String id;
 
+    private final Optional<String> externalId;
+
     private final String customerId;
 
     private final Optional<String> billingCustomerId;
@@ -46,6 +48,10 @@ public final class Order {
     private final OffsetDateTime startDate;
 
     private final Optional<Integer> subscriptionTerms;
+
+    private final String currency;
+
+    private final int currencyDecimals;
 
     private final double billedAmountNoTax;
 
@@ -91,6 +97,7 @@ public final class Order {
 
     private Order(
             String id,
+            Optional<String> externalId,
             String customerId,
             Optional<String> billingCustomerId,
             List<String> billingContactIds,
@@ -100,6 +107,8 @@ public final class Order {
             String name,
             OffsetDateTime startDate,
             Optional<Integer> subscriptionTerms,
+            String currency,
+            int currencyDecimals,
             double billedAmountNoTax,
             double billedTax,
             double estimatedTax,
@@ -122,6 +131,7 @@ public final class Order {
             Optional<String> purchaseOrderReference,
             Map<String, Object> additionalProperties) {
         this.id = id;
+        this.externalId = externalId;
         this.customerId = customerId;
         this.billingCustomerId = billingCustomerId;
         this.billingContactIds = billingContactIds;
@@ -131,6 +141,8 @@ public final class Order {
         this.name = name;
         this.startDate = startDate;
         this.subscriptionTerms = subscriptionTerms;
+        this.currency = currency;
+        this.currencyDecimals = currencyDecimals;
         this.billedAmountNoTax = billedAmountNoTax;
         this.billedTax = billedTax;
         this.estimatedTax = estimatedTax;
@@ -157,6 +169,17 @@ public final class Order {
     @JsonProperty("id")
     public String getId() {
         return id;
+    }
+
+    /**
+     * @return Your own ID for this order, as set when it was created or last updated; null when it has none. Filter the order list by it with the externalId query parameter.
+     */
+    @JsonIgnore
+    public Optional<String> getExternalId() {
+        if (externalId == null) {
+            return Optional.empty();
+        }
+        return externalId;
     }
 
     @JsonProperty("customerId")
@@ -211,6 +234,22 @@ public final class Order {
             return Optional.empty();
         }
         return subscriptionTerms;
+    }
+
+    /**
+     * @return Three-letter ISO currency code of the order's amounts.
+     */
+    @JsonProperty("currency")
+    public String getCurrency() {
+        return currency;
+    }
+
+    /**
+     * @return Deprecated: the currency's ISO 4217 decimals, which every amount here is in: 2 for USD (4999 is $49.99), 0 for JPY (1500 is ¥1,500). Divide amounts by 10^currencyDecimals; never assume 100.
+     */
+    @JsonProperty("currencyDecimals")
+    public int getCurrencyDecimals() {
+        return currencyDecimals;
     }
 
     @JsonProperty("billedAmountNoTax")
@@ -338,6 +377,12 @@ public final class Order {
     }
 
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
+    @JsonProperty("externalId")
+    private Optional<String> _getExternalId() {
+        return externalId;
+    }
+
+    @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("billingCustomerId")
     private Optional<String> _getBillingCustomerId() {
         return billingCustomerId;
@@ -416,6 +461,7 @@ public final class Order {
 
     private boolean equalTo(Order other) {
         return id.equals(other.id)
+                && externalId.equals(other.externalId)
                 && customerId.equals(other.customerId)
                 && billingCustomerId.equals(other.billingCustomerId)
                 && billingContactIds.equals(other.billingContactIds)
@@ -425,6 +471,8 @@ public final class Order {
                 && name.equals(other.name)
                 && startDate.equals(other.startDate)
                 && subscriptionTerms.equals(other.subscriptionTerms)
+                && currency.equals(other.currency)
+                && currencyDecimals == other.currencyDecimals
                 && billedAmountNoTax == other.billedAmountNoTax
                 && billedTax == other.billedTax
                 && estimatedTax == other.estimatedTax
@@ -451,6 +499,7 @@ public final class Order {
     public int hashCode() {
         return Objects.hash(
                 this.id,
+                this.externalId,
                 this.customerId,
                 this.billingCustomerId,
                 this.billingContactIds,
@@ -460,6 +509,8 @@ public final class Order {
                 this.name,
                 this.startDate,
                 this.subscriptionTerms,
+                this.currency,
+                this.currencyDecimals,
                 this.billedAmountNoTax,
                 this.billedTax,
                 this.estimatedTax,
@@ -514,7 +565,21 @@ public final class Order {
     }
 
     public interface StartDateStage {
-        BilledAmountNoTaxStage startDate(@NotNull OffsetDateTime startDate);
+        CurrencyStage startDate(@NotNull OffsetDateTime startDate);
+    }
+
+    public interface CurrencyStage {
+        /**
+         * <p>Three-letter ISO currency code of the order's amounts.</p>
+         */
+        CurrencyDecimalsStage currency(@NotNull String currency);
+    }
+
+    public interface CurrencyDecimalsStage {
+        /**
+         * <p>Deprecated: the currency's ISO 4217 decimals, which every amount here is in: 2 for USD (4999 is $49.99), 0 for JPY (1500 is ¥1,500). Divide amounts by 10^currencyDecimals; never assume 100.</p>
+         */
+        BilledAmountNoTaxStage currencyDecimals(int currencyDecimals);
     }
 
     public interface BilledAmountNoTaxStage {
@@ -563,6 +628,15 @@ public final class Order {
 
     public interface _FinalStage {
         Order build();
+
+        /**
+         * <p>Your own ID for this order, as set when it was created or last updated; null when it has none. Filter the order list by it with the externalId query parameter.</p>
+         */
+        _FinalStage externalId(Optional<String> externalId);
+
+        _FinalStage externalId(String externalId);
+
+        _FinalStage externalId(Nullable<String> externalId);
 
         _FinalStage billingCustomerId(Optional<String> billingCustomerId);
 
@@ -649,6 +723,8 @@ public final class Order {
                     UpdatedAtStage,
                     NameStage,
                     StartDateStage,
+                    CurrencyStage,
+                    CurrencyDecimalsStage,
                     BilledAmountNoTaxStage,
                     BilledTaxStage,
                     EstimatedTaxStage,
@@ -672,6 +748,10 @@ public final class Order {
         private String name;
 
         private OffsetDateTime startDate;
+
+        private String currency;
+
+        private int currencyDecimals;
 
         private double billedAmountNoTax;
 
@@ -721,6 +801,8 @@ public final class Order {
 
         private Optional<String> billingCustomerId = Optional.empty();
 
+        private Optional<String> externalId = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -729,6 +811,7 @@ public final class Order {
         @java.lang.Override
         public Builder from(Order other) {
             id(other.getId());
+            externalId(other.getExternalId());
             customerId(other.getCustomerId());
             billingCustomerId(other.getBillingCustomerId());
             billingContactIds(other.getBillingContactIds());
@@ -738,6 +821,8 @@ public final class Order {
             name(other.getName());
             startDate(other.getStartDate());
             subscriptionTerms(other.getSubscriptionTerms());
+            currency(other.getCurrency());
+            currencyDecimals(other.getCurrencyDecimals());
             billedAmountNoTax(other.getBilledAmountNoTax());
             billedTax(other.getBilledTax());
             estimatedTax(other.getEstimatedTax());
@@ -798,8 +883,32 @@ public final class Order {
 
         @java.lang.Override
         @JsonSetter("startDate")
-        public BilledAmountNoTaxStage startDate(@NotNull OffsetDateTime startDate) {
+        public CurrencyStage startDate(@NotNull OffsetDateTime startDate) {
             this.startDate = Objects.requireNonNull(startDate, "startDate must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Three-letter ISO currency code of the order's amounts.</p>
+         * <p>Three-letter ISO currency code of the order's amounts.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("currency")
+        public CurrencyDecimalsStage currency(@NotNull String currency) {
+            this.currency = Objects.requireNonNull(currency, "currency must not be null");
+            return this;
+        }
+
+        /**
+         * <p>Deprecated: the currency's ISO 4217 decimals, which every amount here is in: 2 for USD (4999 is $49.99), 0 for JPY (1500 is ¥1,500). Divide amounts by 10^currencyDecimals; never assume 100.</p>
+         * <p>Deprecated: the currency's ISO 4217 decimals, which every amount here is in: 2 for USD (4999 is $49.99), 0 for JPY (1500 is ¥1,500). Divide amounts by 10^currencyDecimals; never assume 100.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        @JsonSetter("currencyDecimals")
+        public BilledAmountNoTaxStage currencyDecimals(int currencyDecimals) {
+            this.currencyDecimals = currencyDecimals;
             return this;
         }
 
@@ -1188,10 +1297,47 @@ public final class Order {
             return this;
         }
 
+        /**
+         * <p>Your own ID for this order, as set when it was created or last updated; null when it has none. Filter the order list by it with the externalId query parameter.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage externalId(Nullable<String> externalId) {
+            if (externalId.isNull()) {
+                this.externalId = null;
+            } else if (externalId.isEmpty()) {
+                this.externalId = Optional.empty();
+            } else {
+                this.externalId = Optional.of(externalId.get());
+            }
+            return this;
+        }
+
+        /**
+         * <p>Your own ID for this order, as set when it was created or last updated; null when it has none. Filter the order list by it with the externalId query parameter.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage externalId(String externalId) {
+            this.externalId = Optional.ofNullable(externalId);
+            return this;
+        }
+
+        /**
+         * <p>Your own ID for this order, as set when it was created or last updated; null when it has none. Filter the order list by it with the externalId query parameter.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "externalId", nulls = Nulls.SKIP)
+        public _FinalStage externalId(Optional<String> externalId) {
+            this.externalId = externalId;
+            return this;
+        }
+
         @java.lang.Override
         public Order build() {
             return new Order(
                     id,
+                    externalId,
                     customerId,
                     billingCustomerId,
                     billingContactIds,
@@ -1201,6 +1347,8 @@ public final class Order {
                     name,
                     startDate,
                     subscriptionTerms,
+                    currency,
+                    currencyDecimals,
                     billedAmountNoTax,
                     billedTax,
                     estimatedTax,
