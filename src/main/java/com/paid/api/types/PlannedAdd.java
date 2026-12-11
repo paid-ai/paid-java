@@ -38,6 +38,8 @@ public final class PlannedAdd {
 
     private final Optional<CreditGrantValue> creditGrant;
 
+    private final Optional<String> billOn;
+
     private final Map<String, Object> additionalProperties;
 
     private PlannedAdd(
@@ -50,6 +52,7 @@ public final class PlannedAdd {
             Optional<String> currency,
             Optional<PlannedAddChargeStub> chargeStub,
             Optional<CreditGrantValue> creditGrant,
+            Optional<String> billOn,
             Map<String, Object> additionalProperties) {
         this.intentIndex = intentIndex;
         this.lineName = lineName;
@@ -60,6 +63,7 @@ public final class PlannedAdd {
         this.currency = currency;
         this.chargeStub = chargeStub;
         this.creditGrant = creditGrant;
+        this.billOn = billOn;
         this.additionalProperties = additionalProperties;
     }
 
@@ -114,6 +118,14 @@ public final class PlannedAdd {
         return creditGrant;
     }
 
+    /**
+     * @return The day a proration line bills, when not the effective date.
+     */
+    @JsonProperty("billOn")
+    public Optional<String> getBillOn() {
+        return billOn;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -134,7 +146,8 @@ public final class PlannedAdd {
                 && quantity.equals(other.quantity)
                 && currency.equals(other.currency)
                 && chargeStub.equals(other.chargeStub)
-                && creditGrant.equals(other.creditGrant);
+                && creditGrant.equals(other.creditGrant)
+                && billOn.equals(other.billOn);
     }
 
     @java.lang.Override
@@ -148,7 +161,8 @@ public final class PlannedAdd {
                 this.quantity,
                 this.currency,
                 this.chargeStub,
-                this.creditGrant);
+                this.creditGrant,
+                this.billOn);
     }
 
     @java.lang.Override
@@ -206,11 +220,20 @@ public final class PlannedAdd {
         _FinalStage creditGrant(Optional<CreditGrantValue> creditGrant);
 
         _FinalStage creditGrant(CreditGrantValue creditGrant);
+
+        /**
+         * <p>The day a proration line bills, when not the effective date.</p>
+         */
+        _FinalStage billOn(Optional<String> billOn);
+
+        _FinalStage billOn(String billOn);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements IntentIndexStage, _FinalStage {
         private int intentIndex;
+
+        private Optional<String> billOn = Optional.empty();
 
         private Optional<CreditGrantValue> creditGrant = Optional.empty();
 
@@ -244,6 +267,7 @@ public final class PlannedAdd {
             currency(other.getCurrency());
             chargeStub(other.getChargeStub());
             creditGrant(other.getCreditGrant());
+            billOn(other.getBillOn());
             return this;
         }
 
@@ -256,6 +280,26 @@ public final class PlannedAdd {
         @JsonSetter("intentIndex")
         public _FinalStage intentIndex(int intentIndex) {
             this.intentIndex = intentIndex;
+            return this;
+        }
+
+        /**
+         * <p>The day a proration line bills, when not the effective date.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage billOn(String billOn) {
+            this.billOn = Optional.ofNullable(billOn);
+            return this;
+        }
+
+        /**
+         * <p>The day a proration line bills, when not the effective date.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "billOn", nulls = Nulls.SKIP)
+        public _FinalStage billOn(Optional<String> billOn) {
+            this.billOn = billOn;
             return this;
         }
 
@@ -382,6 +426,7 @@ public final class PlannedAdd {
                     currency,
                     chargeStub,
                     creditGrant,
+                    billOn,
                     additionalProperties);
         }
     }

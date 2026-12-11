@@ -39,6 +39,8 @@ public final class UnifiedAmendmentResponse {
 
     private final Optional<AmendmentPlan> plan;
 
+    private final Optional<UnifiedAmendmentResponseStatus> status;
+
     private final Map<String, Object> additionalProperties;
 
     private UnifiedAmendmentResponse(
@@ -49,6 +51,7 @@ public final class UnifiedAmendmentResponse {
             Optional<List<String>> endedLineIds,
             Optional<List<String>> createdLineIds,
             Optional<AmendmentPlan> plan,
+            Optional<UnifiedAmendmentResponseStatus> status,
             Map<String, Object> additionalProperties) {
         this.orderId = orderId;
         this.amendmentId = amendmentId;
@@ -57,6 +60,7 @@ public final class UnifiedAmendmentResponse {
         this.endedLineIds = endedLineIds;
         this.createdLineIds = createdLineIds;
         this.plan = plan;
+        this.status = status;
         this.additionalProperties = additionalProperties;
     }
 
@@ -125,6 +129,14 @@ public final class UnifiedAmendmentResponse {
         return plan;
     }
 
+    /**
+     * @return <code>scheduled</code> when the amendment takes effect on a later day (cancel it before then), <code>inEffect</code> otherwise.
+     */
+    @JsonProperty("status")
+    public Optional<UnifiedAmendmentResponseStatus> getStatus() {
+        return status;
+    }
+
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("endedLineIds")
     private Optional<List<String>> _getEndedLineIds() {
@@ -161,7 +173,8 @@ public final class UnifiedAmendmentResponse {
                 && effectiveDate.equals(other.effectiveDate)
                 && endedLineIds.equals(other.endedLineIds)
                 && createdLineIds.equals(other.createdLineIds)
-                && plan.equals(other.plan);
+                && plan.equals(other.plan)
+                && status.equals(other.status);
     }
 
     @java.lang.Override
@@ -173,7 +186,8 @@ public final class UnifiedAmendmentResponse {
                 this.effectiveDate,
                 this.endedLineIds,
                 this.createdLineIds,
-                this.plan);
+                this.plan,
+                this.status);
     }
 
     @java.lang.Override
@@ -244,6 +258,13 @@ public final class UnifiedAmendmentResponse {
         _FinalStage plan(AmendmentPlan plan);
 
         _FinalStage plan(Nullable<AmendmentPlan> plan);
+
+        /**
+         * <p><code>scheduled</code> when the amendment takes effect on a later day (cancel it before then), <code>inEffect</code> otherwise.</p>
+         */
+        _FinalStage status(Optional<UnifiedAmendmentResponseStatus> status);
+
+        _FinalStage status(UnifiedAmendmentResponseStatus status);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -256,6 +277,8 @@ public final class UnifiedAmendmentResponse {
         private double version;
 
         private String effectiveDate;
+
+        private Optional<UnifiedAmendmentResponseStatus> status = Optional.empty();
 
         private Optional<AmendmentPlan> plan = Optional.empty();
 
@@ -277,6 +300,7 @@ public final class UnifiedAmendmentResponse {
             endedLineIds(other.getEndedLineIds());
             createdLineIds(other.getCreatedLineIds());
             plan(other.getPlan());
+            status(other.getStatus());
             return this;
         }
 
@@ -325,6 +349,26 @@ public final class UnifiedAmendmentResponse {
         @JsonSetter("effectiveDate")
         public _FinalStage effectiveDate(@NotNull String effectiveDate) {
             this.effectiveDate = Objects.requireNonNull(effectiveDate, "effectiveDate must not be null");
+            return this;
+        }
+
+        /**
+         * <p><code>scheduled</code> when the amendment takes effect on a later day (cancel it before then), <code>inEffect</code> otherwise.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage status(UnifiedAmendmentResponseStatus status) {
+            this.status = Optional.ofNullable(status);
+            return this;
+        }
+
+        /**
+         * <p><code>scheduled</code> when the amendment takes effect on a later day (cancel it before then), <code>inEffect</code> otherwise.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "status", nulls = Nulls.SKIP)
+        public _FinalStage status(Optional<UnifiedAmendmentResponseStatus> status) {
+            this.status = status;
             return this;
         }
 
@@ -446,6 +490,7 @@ public final class UnifiedAmendmentResponse {
                     endedLineIds,
                     createdLineIds,
                     plan,
+                    status,
                     additionalProperties);
         }
     }

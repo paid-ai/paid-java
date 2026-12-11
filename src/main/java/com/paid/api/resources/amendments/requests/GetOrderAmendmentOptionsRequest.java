@@ -7,29 +7,54 @@ import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonSetter;
+import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.paid.api.core.ObjectMappers;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = GetOrderAmendmentOptionsRequest.Builder.class)
 public final class GetOrderAmendmentOptionsRequest {
+    private final Optional<String> effectiveDate;
+
     private final Map<String, Object> additionalProperties;
 
-    private GetOrderAmendmentOptionsRequest(Map<String, Object> additionalProperties) {
+    private GetOrderAmendmentOptionsRequest(Optional<String> effectiveDate, Map<String, Object> additionalProperties) {
+        this.effectiveDate = effectiveDate;
         this.additionalProperties = additionalProperties;
+    }
+
+    /**
+     * @return Answer for an amendment dated this day (YYYY-MM-DD or RFC 3339, read as a UTC day): the order as of that date, after every amendment scheduled before it. Omitted or today: now.
+     */
+    @JsonProperty("effectiveDate")
+    public Optional<String> getEffectiveDate() {
+        return effectiveDate;
     }
 
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
-        return other instanceof GetOrderAmendmentOptionsRequest;
+        return other instanceof GetOrderAmendmentOptionsRequest && equalTo((GetOrderAmendmentOptionsRequest) other);
     }
 
     @JsonAnyGetter
     public Map<String, Object> getAdditionalProperties() {
         return this.additionalProperties;
+    }
+
+    private boolean equalTo(GetOrderAmendmentOptionsRequest other) {
+        return effectiveDate.equals(other.effectiveDate);
+    }
+
+    @java.lang.Override
+    public int hashCode() {
+        return Objects.hash(this.effectiveDate);
     }
 
     @java.lang.Override
@@ -43,17 +68,34 @@ public final class GetOrderAmendmentOptionsRequest {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder {
+        private Optional<String> effectiveDate = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
         private Builder() {}
 
         public Builder from(GetOrderAmendmentOptionsRequest other) {
+            effectiveDate(other.getEffectiveDate());
+            return this;
+        }
+
+        /**
+         * <p>Answer for an amendment dated this day (YYYY-MM-DD or RFC 3339, read as a UTC day): the order as of that date, after every amendment scheduled before it. Omitted or today: now.</p>
+         */
+        @JsonSetter(value = "effectiveDate", nulls = Nulls.SKIP)
+        public Builder effectiveDate(Optional<String> effectiveDate) {
+            this.effectiveDate = effectiveDate;
+            return this;
+        }
+
+        public Builder effectiveDate(String effectiveDate) {
+            this.effectiveDate = Optional.ofNullable(effectiveDate);
             return this;
         }
 
         public GetOrderAmendmentOptionsRequest build() {
-            return new GetOrderAmendmentOptionsRequest(additionalProperties);
+            return new GetOrderAmendmentOptionsRequest(effectiveDate, additionalProperties);
         }
     }
 }

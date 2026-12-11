@@ -248,21 +248,21 @@ public class AsyncCustomersClient {
     }
 
     /**
-     * Delete a customer by Paid display ID. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>DELETE /api/v2/customers/external/{externalId}</code>. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked.
+     * Delete a customer by Paid display ID. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>DELETE /api/v2/customers/external/{externalId}</code>. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked. While the organization's billing rules are being switched, the request returns 409 <code>BILLING_RULES_UPDATING</code>; retry it later.
      */
     public CompletableFuture<EmptyResponse> deleteCustomerById(String id) {
         return this.rawClient.deleteCustomerById(id).thenApply(response -> response.body());
     }
 
     /**
-     * Delete a customer by Paid display ID. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>DELETE /api/v2/customers/external/{externalId}</code>. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked.
+     * Delete a customer by Paid display ID. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>DELETE /api/v2/customers/external/{externalId}</code>. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked. While the organization's billing rules are being switched, the request returns 409 <code>BILLING_RULES_UPDATING</code>; retry it later.
      */
     public CompletableFuture<EmptyResponse> deleteCustomerById(String id, DeleteCustomerByIdRequest request) {
         return this.rawClient.deleteCustomerById(id, request).thenApply(response -> response.body());
     }
 
     /**
-     * Delete a customer by Paid display ID. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>DELETE /api/v2/customers/external/{externalId}</code>. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked.
+     * Delete a customer by Paid display ID. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>DELETE /api/v2/customers/external/{externalId}</code>. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked. While the organization's billing rules are being switched, the request returns 409 <code>BILLING_RULES_UPDATING</code>; retry it later.
      */
     public CompletableFuture<EmptyResponse> deleteCustomerById(
             String id, DeleteCustomerByIdRequest request, RequestOptions requestOptions) {
@@ -412,14 +412,14 @@ public class AsyncCustomersClient {
     }
 
     /**
-     * Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked.
+     * Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked. While the organization's billing rules are being switched, the request returns 409 <code>BILLING_RULES_UPDATING</code>; retry it later.
      */
     public CompletableFuture<EmptyResponse> deleteCustomerByExternalId(String externalId) {
         return this.rawClient.deleteCustomerByExternalId(externalId).thenApply(response -> response.body());
     }
 
     /**
-     * Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked.
+     * Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked. While the organization's billing rules are being switched, the request returns 409 <code>BILLING_RULES_UPDATING</code>; retry it later.
      */
     public CompletableFuture<EmptyResponse> deleteCustomerByExternalId(
             String externalId, DeleteCustomerByExternalIdRequest request) {
@@ -427,7 +427,7 @@ public class AsyncCustomersClient {
     }
 
     /**
-     * Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked.
+     * Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked. While the organization's billing rules are being switched, the request returns 409 <code>BILLING_RULES_UPDATING</code>; retry it later.
      */
     public CompletableFuture<EmptyResponse> deleteCustomerByExternalId(
             String externalId, DeleteCustomerByExternalIdRequest request, RequestOptions requestOptions) {

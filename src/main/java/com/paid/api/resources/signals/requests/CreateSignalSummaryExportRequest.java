@@ -77,7 +77,7 @@ public final class CreateSignalSummaryExportRequest {
     }
 
     /**
-     * @return End of the window, exclusive, snapped down to a period start.
+     * @return End of the window, exclusive, snapped down to a period start. At most 250 months after from.
      */
     @JsonProperty("to")
     public String getTo() {
@@ -145,7 +145,7 @@ public final class CreateSignalSummaryExportRequest {
 
     public interface ToStage {
         /**
-         * <p>End of the window, exclusive, snapped down to a period start.</p>
+         * <p>End of the window, exclusive, snapped down to a period start. At most 250 months after from.</p>
          */
         _FinalStage to(@NotNull String to);
     }
@@ -222,8 +222,8 @@ public final class CreateSignalSummaryExportRequest {
         }
 
         /**
-         * <p>End of the window, exclusive, snapped down to a period start.</p>
-         * <p>End of the window, exclusive, snapped down to a period start.</p>
+         * <p>End of the window, exclusive, snapped down to a period start. At most 250 months after from.</p>
+         * <p>End of the window, exclusive, snapped down to a period start. At most 250 months after from.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

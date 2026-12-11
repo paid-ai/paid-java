@@ -8,7 +8,9 @@ import com.fasterxml.jackson.annotation.JsonValue;
 public enum AmendmentMoneyBilling {
     INLINE("inline"),
 
-    NEXT_RUN("nextRun");
+    NEXT_RUN("nextRun"),
+
+    FIRST_BILLING_RUN_ON_OR_AFTER("firstBillingRunOnOrAfter");
 
     private final String value;
 

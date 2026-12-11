@@ -642,6 +642,14 @@ client.plans().createPlan(
 <dl>
 <dd>
 
+**displayName:** `Optional<String>` — What your customers see for this plan on invoices, checkout and the customer portal, up to 250 characters. Omit it or send null to use the plan name.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **externalId:** `Optional<String>` — Your stable identifier for this plan
     
 </dd>
@@ -714,6 +722,9 @@ client.plans().updatePlanUpgradePath(
                 Arrays.asList(
                     PlanUpgradePathGroup
                         .builder()
+                        .frequency(
+                            Nullable.ofNull()
+                        )
                         .planIds(
                             new ArrayList<String>(
                                 Arrays.asList("planIds")
@@ -1634,7 +1645,7 @@ client.customers().updateCustomerById(
 <dl>
 <dd>
 
-Delete a customer by Paid display ID. Use the value returned as `customer.id`, for example `cus_abc123`. If you have your own customer ID, use `DELETE /api/v2/customers/external/{externalId}`. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 `CUSTOMER_HAS_ASSOCIATIONS` and `details` lists what is linked.
+Delete a customer by Paid display ID. Use the value returned as `customer.id`, for example `cus_abc123`. If you have your own customer ID, use `DELETE /api/v2/customers/external/{externalId}`. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 `CUSTOMER_HAS_ASSOCIATIONS` and `details` lists what is linked. While the organization's billing rules are being switched, the request returns 409 `BILLING_RULES_UPDATING`; retry it later.
 </dd>
 </dl>
 </dd>
@@ -2099,7 +2110,7 @@ client.customers().updateCustomerByExternalId(
 <dl>
 <dd>
 
-Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 `CUSTOMER_HAS_ASSOCIATIONS` and `details` lists what is linked.
+Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 `CUSTOMER_HAS_ASSOCIATIONS` and `details` lists what is linked. While the organization's billing rules are being switched, the request returns 409 `BILLING_RULES_UPDATING`; retry it later.
 </dd>
 </dl>
 </dd>
@@ -5192,7 +5203,6 @@ client.customers().setCustomerUnitCapByExternalId(
         .body(
             CustomerUnitCapSet
                 .builder()
-                .amount(10000)
                 .build()
         )
         .build()
@@ -5523,7 +5533,6 @@ client.customers().setCustomerUnitCap(
         .body(
             CustomerUnitCapSet
                 .builder()
-                .amount(10000)
                 .build()
         )
         .build()
@@ -5996,7 +6005,7 @@ client.contacts().getContactById(
 <dl>
 <dd>
 
-Update a contact by its ID. A contact can move to another customer only if no orders or invoices reference it; otherwise a different `customerId` returns 400 `CONTACT_CUSTOMER_IMMUTABLE`.
+Update a contact by its ID. A contact can move to another customer only if no orders or invoices reference it; otherwise a different `customerId` returns 400 `CONTACT_CUSTOMER_IMMUTABLE`. A contact archived through the Date Versioned API can't be updated (409 `CONTACT_ARCHIVED`).
 </dd>
 </dl>
 </dd>
@@ -6068,7 +6077,7 @@ client.contacts().updateContactById(
 <dl>
 <dd>
 
-Delete a contact by its ID. A contact referenced by an order or an unsettled invoice cannot be deleted (409 `CONTACT_HAS_ASSOCIATIONS`). Posted paid invoices, voided invoices and canceled invoices do not block deletion.
+Delete a contact by its ID. A contact referenced by an order or an unsettled invoice cannot be deleted (409 `CONTACT_HAS_ASSOCIATIONS`). Posted paid invoices, voided invoices and canceled invoices do not block deletion. A contact archived through the Date Versioned API cannot be deleted either (409 `CONTACT_ARCHIVED`).
 </dd>
 </dl>
 </dd>
@@ -6186,7 +6195,7 @@ client.contacts().getContactByExternalId(
 <dl>
 <dd>
 
-Update a contact by its external ID. A contact can move to another customer only if no orders or invoices reference it; otherwise a different `customerId` returns 400 `CONTACT_CUSTOMER_IMMUTABLE`.
+Update a contact by its external ID. A contact can move to another customer only if no orders or invoices reference it; otherwise a different `customerId` returns 400 `CONTACT_CUSTOMER_IMMUTABLE`. A contact archived through the Date Versioned API can't be updated (409 `CONTACT_ARCHIVED`).
 </dd>
 </dl>
 </dd>
@@ -6258,7 +6267,7 @@ client.contacts().updateContactByExternalId(
 <dl>
 <dd>
 
-Delete a contact by its external ID. A contact referenced by an order or an unsettled invoice cannot be deleted (409 `CONTACT_HAS_ASSOCIATIONS`). Posted paid invoices, voided invoices and canceled invoices do not block deletion.
+Delete a contact by its external ID. A contact referenced by an order or an unsettled invoice cannot be deleted (409 `CONTACT_HAS_ASSOCIATIONS`). Posted paid invoices, voided invoices and canceled invoices do not block deletion. A contact archived through the Date Versioned API cannot be deleted either (409 `CONTACT_ARCHIVED`).
 </dd>
 </dl>
 </dd>
@@ -6456,7 +6465,7 @@ client.orders().listOrders(
 <dl>
 <dd>
 
-Creates a new order for the organization
+Creates a new order for the organization. If draft pricing cannot be confirmed, returns 503 BILLING_UNAVAILABLE only after deleting the new draft. A retained order returns 409 ORDER_RETAINED with its order id and externalId in details: a draft whose pricing could not be confirmed, or an active order whose activation failed after billing had started and could not be undone. Retrieve that order and check its state instead of repeating creation. An externalId that another order in the organization already has for overlapping dates, drafts included, returns 409 ORDER_EXTERNAL_ID_TAKEN naming that order. An endDate at midnight covers that whole day, so an order may reuse the externalId from the day after the other's midnight endDate, or from the exact instant of any other endDate.
 </dd>
 </dl>
 </dd>
@@ -6619,6 +6628,14 @@ client.orders().createOrder(
 <dl>
 <dd>
 
+**showBankDetails:** `Optional<Boolean>` — Whether the order's invoices include your account's payment instructions. Omitted, the order takes your account's default setting. The customer's own bank transfer details are shown either way.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **lines:** `Optional<List<CreateOrderLineRequest>>` 
     
 </dd>
@@ -6718,7 +6735,7 @@ client.orders().getOrderById(
 <dl>
 <dd>
 
-Update an order by ID. creationState must equal the order's current state; activate a draft order with POST /orders/{id}/activate.
+Update an order by ID. creationState must equal the order's current state; activate a draft order with POST /orders/{id}/activate. A new externalId, an earlier startDate or a later endDate that would overlap another order with the same externalId returns 409 ORDER_EXTERNAL_ID_TAKEN naming that order; shortening an order is always allowed.
 </dd>
 </dl>
 </dd>
@@ -6866,6 +6883,14 @@ client.orders().updateOrderById(
 <dd>
 
 **autoSendPaymentEmails:** `Optional<Boolean>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**showBankDetails:** `Optional<Boolean>` — Whether the order's invoices include your account's payment instructions. Omitted, the setting is unchanged. The customer's own bank transfer details are shown either way.
     
 </dd>
 </dl>
@@ -7201,6 +7226,9 @@ client.orders().updateOrderSeatAssignment(
     "seatId",
     UpdateSeatAssignmentRequest
         .builder()
+        .userExternalId(
+            Nullable.ofNull()
+        )
         .build()
 );
 ```
@@ -7282,6 +7310,9 @@ client.orders().batchOrderSeatAssignments(
                     BatchSeatAssignmentsRequestAssignmentsItem
                         .builder()
                         .seatId("seatId")
+                        .userExternalId(
+                            Nullable.ofNull()
+                        )
                         .build()
                 )
             )
@@ -7334,7 +7365,7 @@ client.orders().batchOrderSeatAssignments(
 <dl>
 <dd>
 
-Creates or updates a customer, an optional contact, the products on the order, and the order with its lines, in one call. Each record is matched by its `externalId`, so you can send the same deal again after it changes in your CRM. Returns 201 Created when the order is new, and 200 OK when an existing draft order with the same `externalId` was updated. Treat both as success. Re-provisioning an order that is already active returns 409 `ORDER_ALREADY_ACTIVE`; change an active order through the amendments API instead. Amounts are whole numbers in minor currency units (cents).
+Creates or updates a customer, an optional contact, the products on the order, and the order with its lines, in one call. Each record is matched by its `externalId`, so you can send the same deal again after it changes in your CRM. Returns 201 Created when the order is new, and 200 OK when an existing draft order with the same `externalId` was updated. Treat both as success. Re-provisioning an order that is already active returns 409 `ORDER_ALREADY_ACTIVE`; change an active order through the amendments API instead. Where several orders have had the `externalId` one after another, the latest-starting one is the one matched. New dates that would overlap another order with the same `externalId` return 409 `ORDER_EXTERNAL_ID_TAKEN` naming that order. A 503 `BILLING_UNAVAILABLE` means draft pricing could not be confirmed and any newly created draft was deleted; send the same request again with the same idempotency key. If a new draft is retained, returns 409 `ORDER_RETAINED` with its order id and externalId in `details`. Retrieve that order and check its state instead of repeating creation. Amounts are whole numbers in minor currency units (cents).
 </dd>
 </dl>
 </dd>
@@ -7492,7 +7523,7 @@ client.orders().upsertOrderByExternalId(
 <dl>
 <dd>
 
-**idempotencyKey:** `String` 
+**idempotencyKey:** `String` — A unique key for this provision, such as the source record ID plus its last-modified time. Retrying with the same key and body returns the stored response with the `Idempotent-Replayed: true` header. The same key with a different body returns 409 `IDEMPOTENCY_KEY_CONFLICT`.
     
 </dd>
 </dl>
@@ -7688,6 +7719,14 @@ client.invoices().listInvoices(
 <dd>
 
 **currency:** `Optional<String>` — Filter by invoice currency code (case-insensitive, e.g. USD).
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**deliveryStatus:** `Optional<ListInvoicesRequestDeliveryStatus>` — Only finalized invoices whose email delivery is this. For "issued but never sent", pass notSent: it matches notSent and failed, and each row's delivery.reason says why. noRecord means Paid has no evidence either way: say so, never call those "not sent". Only for accounts with invoice delivery status enabled. Otherwise 400 FEATURE_NOT_ENABLED.
     
 </dd>
 </dl>
@@ -8181,7 +8220,7 @@ client.signals().getSignalsByIds(
 <dl>
 <dd>
 
-Create multiple signals (usage events) in a single request. Each signal names its customer (`customerId` or `externalCustomerId`; an alias of the customer resolves too), its customer unit (`externalCustomerUnitId`: the unit's key, or an alias that points at a unit), or both, plus an optional product attribution (`productId` or `externalProductId`). A unit alone derives the customer from the unit. A unit sent with a customer must belong to it, else the batch is refused with `400 CUSTOMER_UNIT_MISMATCH`. A unit is never named by Paid's unit id. A key or alias that matches nothing is stored without a customer, keeping the id, so it can be pointed at a unit later. An identifier is matched as a unit key first, then a customer external id, then an alias. Where held usage is enabled for your organization, a signal that names its customer and a unit key the customer has no unit for is accepted and held, kept out of your signals and analytics and not billed, until that customer creates a unit with that key or makes the key an alias of one of its units; the usage then lands on the unit. Usage held for 90 days without a unit is marked outdated and never billed. A signal that names a key another customer's held usage is waiting for is refused like one naming another customer's unit, with `400 CUSTOMER_UNIT_MISMATCH`. Unit attribution is enabled per organization: where it is not, a `customerUnit` sent next to a `customer` is accepted and ignored rather than checked, as before, while a unit named alone still derives its customer. Authenticate with your organization API key, or with a customer API key (prefixed `paid_ck_live_` or `paid_ck_test_`, created with `POST /api/v2/customers/{id}/api-keys`) so a customer's own runtime can report its usage without holding your organization key. A customer API key can call this endpoint only, and only for its own customer: if any signal names another customer, or one Paid does not know, the whole batch is refused with `403` `CUSTOMER_MISMATCH` and nothing is stored. Its idempotency keys are scoped to that customer. See [Send signals with a customer API key](/documentation/signals/send-signals-with-a-customer-api-key).
+Create multiple signals (usage events) in a single request. Each signal names its customer (`customerId` or `externalCustomerId`; an alias of the customer resolves too), its customer unit (`externalCustomerUnitId`: the unit's key, or an alias that points at a unit), or both, plus an optional product attribution (`productId` or `externalProductId`). A unit alone derives the customer from the unit. A unit sent with a customer must belong to it, else the batch is refused with `400 CUSTOMER_UNIT_MISMATCH`. A unit is never named by Paid's unit id. A key or alias that matches nothing is stored without a customer, keeping the id, so it can be pointed at a unit later. An identifier is matched as a unit key first, then a customer external id, then an alias. Where held usage is enabled for your organization, a signal that names its customer and a unit key the customer has no unit for is accepted and held, kept out of your signals and analytics and not billed, until that customer creates a unit with that key or makes the key an alias of one of its units; the usage then lands on the unit. Usage held for 90 days without a unit is marked outdated and never billed. A signal that names a key another customer's held usage is waiting for is refused like one naming another customer's unit, with `400 CUSTOMER_UNIT_MISMATCH`. Unit attribution is enabled per organization: where it is not, a `customerUnit` sent next to a `customer` is accepted and ignored rather than checked, as before, while a unit named alone still derives its customer. Authenticate with your organization API key, or with a customer API key (prefixed `paid_ck_live_` or `paid_ck_test_`, created with `POST /api/v2/customers/{id}/api-keys`) so a customer's own runtime can report its usage without holding your organization key. A customer API key can call this endpoint only, and only for its own customer: if any signal names another customer, or one Paid does not know, the whole batch is refused with `403` `CUSTOMER_MISMATCH` and nothing is stored. Its idempotency keys are scoped to that customer. A `503` with `IDEMPOTENCY_UNAVAILABLE` means nothing from the batch was stored, either because idempotency keys could not be checked or because an earlier request with the same keys is still in progress: resend the whole batch with the same idempotency keys after a backoff. A `503` with `SIGNALS_NOT_ACCEPTED` means the batch was not fully accepted for delivery: resend the whole batch with the same idempotency keys after a backoff. A signal sent with an idempotency key is counted once however often it is resent; a signal without one may be counted again. See [Send signals with a customer API key](/documentation/signals/send-signals-with-a-customer-api-key).
 </dd>
 </dl>
 </dd>
@@ -8281,7 +8320,7 @@ client.signals().createSignals(
 <dl>
 <dd>
 
-Early access. Voids one ingested signal by its ID, so it no longer counts as usage. Voiding a signal that is already voided answers 200 with the same void. An organization without signal voiding gets 404.
+Early access. Voids one ingested signal by its ID, so it no longer counts as usage. Voiding a signal that is already voided answers 200 with the same void.
 </dd>
 </dl>
 </dd>
@@ -8353,7 +8392,7 @@ client.signals().voidSignal(
 <dl>
 <dd>
 
-Early access. Voids one ingested signal by the idempotency key it was sent with, with the same result as voiding it by ID. The key is matched exactly as stored: a signal sent with a customer-scoped API key is stored under a namespaced key and is voided by its ID. A key that names no signal answers 404; a key that names more than one answers 409 and voids nothing. A signal whose key is `.` or `..` cannot be addressed by key: void it by ID. An organization without signal voiding gets 404.
+Early access. Voids one ingested signal by the idempotency key it was sent with, with the same result as voiding it by ID. The key is matched exactly as stored: a signal sent with a customer-scoped API key is stored under a namespaced key and is voided by its ID. A key that names no signal answers 404; a key that names more than one answers 409 and voids nothing. A signal whose key is `.` or `..` cannot be addressed by key: void it by ID.
 </dd>
 </dl>
 </dd>
@@ -8552,7 +8591,7 @@ client.signals().createSignalSummaryExport(
 <dl>
 <dd>
 
-**to:** `String` — End of the window, exclusive, snapped down to a period start.
+**to:** `String` — End of the window, exclusive, snapped down to a period start. At most 250 months after from.
     
 </dd>
 </dl>
@@ -11267,7 +11306,7 @@ client.costs().createCosts(
 
 Runs a single ClickHouse SELECT (or WITH … SELECT) against your organization's analytics views. Before writing a query, call `getAnalyticsSchema` (GET /schema) for the available views and columns, and `getSignalsMetadata` (GET /signals/metadata) for the JSON paths inside `fact_signal.data`. Results are automatically scoped to your organization — no org filter is needed or possible. Only SELECT/WITH statements are accepted.
 
-Conventions: monetary amounts are minor units (cents — divide by 100 for the major unit); most are integers, but `fact_cost.cost_amount` is fractional cents (Decimal) since a single AI call usually costs less than a cent; 64-bit integers (counts, ids, amounts) are returned as JSON strings to preserve precision, so parse them client-side; Decimal columns (fractional cents, and credit amounts, which are counts of credits rather than cents and are never divided by 100) come back as JSON numbers instead, so a value beyond 2^53 is already rounded — select toString(col) when you need its exact digits. Query signal payloads via JSON paths, e.g. `SELECT data.country::String AS country, count() FROM fact_signal GROUP BY country`.
+Conventions: monetary amounts are in the currency's ISO 4217 minor units (cents for USD — divide by 100 for the major unit; whole yen for JPY — divide by 1); most are integers. The exceptions are `fact_cost.cost_amount` and `fact_delivered_value.delivered_value_cents`: always hundredths of `cost_currency` and `delivered_value_currency`, respectively (Decimal, possibly fractional); 64-bit integers (counts, ids, amounts) are returned as JSON strings to preserve precision, so parse them client-side; Decimal columns (fractional cents, and credit amounts, which are counts of credits rather than cents and are never divided by 100) come back as JSON numbers instead, so a value beyond 2^53 is already rounded — select toString(col) when you need its exact digits. Query signal payloads via JSON paths, e.g. `SELECT data.country::String AS country, count() FROM fact_signal GROUP BY country`.
 
 Limits: 30 seconds of execution time and 10,000 result rows (truncation is flagged via `meta.truncated`). Queries exceeding the 4 GB memory allowance return HTTP 422 with code `QUERY_MEMORY_LIMIT_EXCEEDED`. Prefer aggregates and a `created_at` date filter on large tables — this endpoint is for interactive analytics, not bulk export.
 </dd>
@@ -13644,7 +13683,7 @@ client.payments().createPayment(
 <dl>
 <dd>
 
-**amount:** `Integer` — Payment amount in cents (minor currency units).
+**amount:** `Integer` — Payment amount in the currency's ISO 4217 minor units: cents for USD, whole yen for JPY.
     
 </dd>
 </dl>
@@ -13931,7 +13970,7 @@ client.paymentAllocations().createPaymentAllocation(
 <dl>
 <dd>
 
-Returns which amendments the order admits right now: per-attribute intents and treatment axes with choosable options, defaults, and unavailability reasons, plus the order version, currency, and effective date an amendment request needs.
+Returns which amendments the order admits right now, or for an amendment dated `effectiveDate`: per-attribute intents and treatment axes with choosable options, defaults, and unavailability reasons, plus the order version, currency, and effective date an amendment request needs.
 </dd>
 </dl>
 </dd>
@@ -13967,6 +14006,14 @@ client.amendments().getOrderAmendmentOptions(
 <dd>
 
 **orderId:** `String` — Display id of the order (for example `ord_5rLZXDFSHNw`). Line and attribute ids in amendment bodies are UUIDs from the options response.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**effectiveDate:** `Optional<String>` — Answer for an amendment dated this day (YYYY-MM-DD or RFC 3339, read as a UTC day): the order as of that date, after every amendment scheduled before it. Omitted or today: now.
     
 </dd>
 </dl>
@@ -14064,6 +14111,14 @@ client.amendments().previewOrderAmendment(
 <dd>
 
 **defaultTreatment:** `Optional<UnifiedAmendmentPreviewRequestDefaultTreatment>` — Recurring charges pick next-cycle vs settle-now. Usage price changes pick new usage only vs the whole current period.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**effectiveDate:** `Optional<OffsetDateTime>` — When the amendment takes effect, read as a UTC day. Omitted or today: now. A later day up to the order end schedules it for that day's UTC midnight (early access). An earlier day returns 400 `EFFECTIVE_DATE_IN_PAST`, and a day that has already begun in the organisation's billing timezone 400 `EFFECTIVE_DATE_ALREADY_STARTED`.
     
 </dd>
 </dl>
@@ -14168,7 +14223,151 @@ client.amendments().executeOrderAmendment(
 <dl>
 <dd>
 
+**effectiveDate:** `Optional<OffsetDateTime>` — When the amendment takes effect, read as a UTC day. Omitted or today: now. A later day up to the order end schedules it for that day's UTC midnight (early access). An earlier day returns 400 `EFFECTIVE_DATE_IN_PAST`, and a day that has already begun in the organisation's billing timezone 400 `EFFECTIVE_DATE_ALREADY_STARTED`.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
 **planHash:** `Optional<String>` — From preview. When set, execute recomputes the plan and returns 409 `PLAN_CONFLICT` if billing state has drifted. Omit only for one-shot execute.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.amendments.listScheduledOrderAmendments(orderId) -> ScheduledAmendmentList</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Every amendment executed with a later `effectiveDate`, latest effective date first, with its status: scheduled, inEffect or canceled.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.amendments().listScheduledOrderAmendments(
+    "orderId",
+    ListScheduledOrderAmendmentsRequest
+        .builder()
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**orderId:** `String` — Display id of the order (for example `ord_5rLZXDFSHNw`). Line and attribute ids in amendment bodies are UUIDs from the options response.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.amendments.cancelScheduledOrderAmendment(orderId, amendmentId, request) -> CancelScheduledAmendmentResponse</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Undoes a scheduled amendment before its effective date, restoring the order exactly as it was. Where scheduled amendments share lines, cancel the latest first (409 `CANCEL_NEWER_SCHEDULED_FIRST`). Returns 409 `AMENDMENT_ALREADY_IN_EFFECT` from its date, `AMENDMENT_ALREADY_BILLED` once what it set up has billed, and `CANCEL_WOULD_NOT_RESTORE_SCHEDULES` for an order-term change that canceled later scheduled amendments.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```java
+client.amendments().cancelScheduledOrderAmendment(
+    "orderId",
+    "amendmentId",
+    CancelScheduledAmendmentRequest
+        .builder()
+        .orderVersion(1)
+        .build()
+);
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**orderId:** `String` — Display id of the order (for example `ord_5rLZXDFSHNw`). Line and attribute ids in amendment bodies are UUIDs from the options response.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**amendmentId:** `String` — UUID of the scheduled amendment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**orderVersion:** `Integer` — Must match the order's current version. Returns 409 if the order changed since.
     
 </dd>
 </dl>
@@ -14197,7 +14396,7 @@ This experimental path is deprecated and is not supported for new integrations. 
 
 Runs a single ClickHouse SELECT (or WITH … SELECT) against your organization's analytics views. Before writing a query, call `getAnalyticsSchema` (GET /schema) for the available views and columns, and `getSignalsMetadata` (GET /signals/metadata) for the JSON paths inside `fact_signal.data`. Results are automatically scoped to your organization — no org filter is needed or possible. Only SELECT/WITH statements are accepted.
 
-Conventions: monetary amounts are minor units (cents — divide by 100 for the major unit); most are integers, but `fact_cost.cost_amount` is fractional cents (Decimal) since a single AI call usually costs less than a cent; 64-bit integers (counts, ids, amounts) are returned as JSON strings to preserve precision, so parse them client-side; Decimal columns (fractional cents, and credit amounts, which are counts of credits rather than cents and are never divided by 100) come back as JSON numbers instead, so a value beyond 2^53 is already rounded — select toString(col) when you need its exact digits. Query signal payloads via JSON paths, e.g. `SELECT data.country::String AS country, count() FROM fact_signal GROUP BY country`.
+Conventions: monetary amounts are in the currency's ISO 4217 minor units (cents for USD — divide by 100 for the major unit; whole yen for JPY — divide by 1); most are integers. The exceptions are `fact_cost.cost_amount` and `fact_delivered_value.delivered_value_cents`: always hundredths of `cost_currency` and `delivered_value_currency`, respectively (Decimal, possibly fractional); 64-bit integers (counts, ids, amounts) are returned as JSON strings to preserve precision, so parse them client-side; Decimal columns (fractional cents, and credit amounts, which are counts of credits rather than cents and are never divided by 100) come back as JSON numbers instead, so a value beyond 2^53 is already rounded — select toString(col) when you need its exact digits. Query signal payloads via JSON paths, e.g. `SELECT data.country::String AS country, count() FROM fact_signal GROUP BY country`.
 
 Limits: 30 seconds of execution time and 10,000 result rows (truncation is flagged via `meta.truncated`). Queries exceeding the 4 GB memory allowance return HTTP 422 with code `QUERY_MEMORY_LIMIT_EXCEEDED`. Prefer aggregates and a `created_at` date filter on large tables — this endpoint is for interactive analytics, not bulk export.
 </dd>
