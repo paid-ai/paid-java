@@ -126,5 +126,11 @@ generations:
     cli_version: unknown
     generator_versions:
       fernapi/fern-java-sdk: 2.41.3
-current_generation: 5e7047dc40fc97feddbb6cd19a89741abcbeff73
+  - commit_sha: 14033d1b36afbb23c6a8ab85ec5d130a7d3d7ddc
+    tree_hash: b0ded901004decc2624df10956bff2fb72ac6c63
+    timestamp: 2026-12-11T18:35:11.376Z
+    cli_version: unknown
+    generator_versions:
+      fernapi/fern-java-sdk: 2.41.3
+current_generation: 14033d1b36afbb23c6a8ab85ec5d130a7d3d7ddc
 patches: []
