@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.paid.api.core.ObjectMappers;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -23,6 +24,10 @@ public final class AmendmentAttributeState {
     private final double quantity;
 
     private final Optional<Double> unitPriceMinor;
+
+    private final Optional<Double> unitSize;
+
+    private final Optional<String> unitName;
 
     private final Optional<Double> totalAmountMinor;
 
@@ -40,11 +45,25 @@ public final class AmendmentAttributeState {
 
     private final Optional<String> productId;
 
+    private final Optional<String> pricingModel;
+
+    private final Optional<List<AmendmentAttributeStateTiersItem>> tiers;
+
+    private final Optional<Double> percentageValue;
+
+    private final Optional<Double> costPlusMultiplier;
+
+    private final Optional<Double> revenueShareRateBasisPoints;
+
+    private final Optional<AmendmentAttributeStateRateCard> rateCard;
+
     private final Map<String, Object> additionalProperties;
 
     private AmendmentAttributeState(
             double quantity,
             Optional<Double> unitPriceMinor,
+            Optional<Double> unitSize,
+            Optional<String> unitName,
             Optional<Double> totalAmountMinor,
             Optional<Double> creditCost,
             Optional<Double> creditBenefitAmount,
@@ -53,9 +72,17 @@ public final class AmendmentAttributeState {
             Optional<AmendmentChargeType> chargeType,
             Optional<Boolean> meteredUsage,
             Optional<String> productId,
+            Optional<String> pricingModel,
+            Optional<List<AmendmentAttributeStateTiersItem>> tiers,
+            Optional<Double> percentageValue,
+            Optional<Double> costPlusMultiplier,
+            Optional<Double> revenueShareRateBasisPoints,
+            Optional<AmendmentAttributeStateRateCard> rateCard,
             Map<String, Object> additionalProperties) {
         this.quantity = quantity;
         this.unitPriceMinor = unitPriceMinor;
+        this.unitSize = unitSize;
+        this.unitName = unitName;
         this.totalAmountMinor = totalAmountMinor;
         this.creditCost = creditCost;
         this.creditBenefitAmount = creditBenefitAmount;
@@ -64,6 +91,12 @@ public final class AmendmentAttributeState {
         this.chargeType = chargeType;
         this.meteredUsage = meteredUsage;
         this.productId = productId;
+        this.pricingModel = pricingModel;
+        this.tiers = tiers;
+        this.percentageValue = percentageValue;
+        this.costPlusMultiplier = costPlusMultiplier;
+        this.revenueShareRateBasisPoints = revenueShareRateBasisPoints;
+        this.rateCard = rateCard;
         this.additionalProperties = additionalProperties;
     }
 
@@ -81,6 +114,22 @@ public final class AmendmentAttributeState {
     @JsonProperty("unitPriceMinor")
     public Optional<Double> getUnitPriceMinor() {
         return unitPriceMinor;
+    }
+
+    /**
+     * @return How many raw units unitPriceMinor or creditCost is quoted per, for a price per N raw units. Absent for a per-raw-unit price.
+     */
+    @JsonProperty("unitSize")
+    public Optional<Double> getUnitSize() {
+        return unitSize;
+    }
+
+    /**
+     * @return The priced unit's name (&quot;GB&quot;), when the price is per N raw units and names it.
+     */
+    @JsonProperty("unitName")
+    public Optional<String> getUnitName() {
+        return unitName;
     }
 
     /**
@@ -144,6 +193,54 @@ public final class AmendmentAttributeState {
         return productId;
     }
 
+    /**
+     * @return The pricing model, which says which of the fields below applies.
+     */
+    @JsonProperty("pricingModel")
+    public Optional<String> getPricingModel() {
+        return pricingModel;
+    }
+
+    /**
+     * @return Price tiers for volume and graduated pricing, in the attribute's currency.
+     */
+    @JsonProperty("tiers")
+    public Optional<List<AmendmentAttributeStateTiersItem>> getTiers() {
+        return tiers;
+    }
+
+    /**
+     * @return Percentage charged, for percent-of-total pricing.
+     */
+    @JsonProperty("percentageValue")
+    public Optional<Double> getPercentageValue() {
+        return percentageValue;
+    }
+
+    /**
+     * @return Multiplier applied to cost, for cost-plus pricing (1.2 is a 20% markup).
+     */
+    @JsonProperty("costPlusMultiplier")
+    public Optional<Double> getCostPlusMultiplier() {
+        return costPlusMultiplier;
+    }
+
+    /**
+     * @return Revenue share rate in basis points (100 is 1%).
+     */
+    @JsonProperty("revenueShareRateBasisPoints")
+    public Optional<Double> getRevenueShareRateBasisPoints() {
+        return revenueShareRateBasisPoints;
+    }
+
+    /**
+     * @return Pinned rate card and its rates, for a rate-card line. Rate-card lines have no single unit price.
+     */
+    @JsonProperty("rateCard")
+    public Optional<AmendmentAttributeStateRateCard> getRateCard() {
+        return rateCard;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -158,6 +255,8 @@ public final class AmendmentAttributeState {
     private boolean equalTo(AmendmentAttributeState other) {
         return quantity == other.quantity
                 && unitPriceMinor.equals(other.unitPriceMinor)
+                && unitSize.equals(other.unitSize)
+                && unitName.equals(other.unitName)
                 && totalAmountMinor.equals(other.totalAmountMinor)
                 && creditCost.equals(other.creditCost)
                 && creditBenefitAmount.equals(other.creditBenefitAmount)
@@ -165,7 +264,13 @@ public final class AmendmentAttributeState {
                 && currency.equals(other.currency)
                 && chargeType.equals(other.chargeType)
                 && meteredUsage.equals(other.meteredUsage)
-                && productId.equals(other.productId);
+                && productId.equals(other.productId)
+                && pricingModel.equals(other.pricingModel)
+                && tiers.equals(other.tiers)
+                && percentageValue.equals(other.percentageValue)
+                && costPlusMultiplier.equals(other.costPlusMultiplier)
+                && revenueShareRateBasisPoints.equals(other.revenueShareRateBasisPoints)
+                && rateCard.equals(other.rateCard);
     }
 
     @java.lang.Override
@@ -173,6 +278,8 @@ public final class AmendmentAttributeState {
         return Objects.hash(
                 this.quantity,
                 this.unitPriceMinor,
+                this.unitSize,
+                this.unitName,
                 this.totalAmountMinor,
                 this.creditCost,
                 this.creditBenefitAmount,
@@ -180,7 +287,13 @@ public final class AmendmentAttributeState {
                 this.currency,
                 this.chargeType,
                 this.meteredUsage,
-                this.productId);
+                this.productId,
+                this.pricingModel,
+                this.tiers,
+                this.percentageValue,
+                this.costPlusMultiplier,
+                this.revenueShareRateBasisPoints,
+                this.rateCard);
     }
 
     @java.lang.Override
@@ -210,6 +323,20 @@ public final class AmendmentAttributeState {
         _FinalStage unitPriceMinor(Optional<Double> unitPriceMinor);
 
         _FinalStage unitPriceMinor(Double unitPriceMinor);
+
+        /**
+         * <p>How many raw units unitPriceMinor or creditCost is quoted per, for a price per N raw units. Absent for a per-raw-unit price.</p>
+         */
+        _FinalStage unitSize(Optional<Double> unitSize);
+
+        _FinalStage unitSize(Double unitSize);
+
+        /**
+         * <p>The priced unit's name (&quot;GB&quot;), when the price is per N raw units and names it.</p>
+         */
+        _FinalStage unitName(Optional<String> unitName);
+
+        _FinalStage unitName(String unitName);
 
         /**
          * <p>Total in cents of this attribute's currency.</p>
@@ -263,11 +390,65 @@ public final class AmendmentAttributeState {
         _FinalStage productId(Optional<String> productId);
 
         _FinalStage productId(String productId);
+
+        /**
+         * <p>The pricing model, which says which of the fields below applies.</p>
+         */
+        _FinalStage pricingModel(Optional<String> pricingModel);
+
+        _FinalStage pricingModel(String pricingModel);
+
+        /**
+         * <p>Price tiers for volume and graduated pricing, in the attribute's currency.</p>
+         */
+        _FinalStage tiers(Optional<List<AmendmentAttributeStateTiersItem>> tiers);
+
+        _FinalStage tiers(List<AmendmentAttributeStateTiersItem> tiers);
+
+        /**
+         * <p>Percentage charged, for percent-of-total pricing.</p>
+         */
+        _FinalStage percentageValue(Optional<Double> percentageValue);
+
+        _FinalStage percentageValue(Double percentageValue);
+
+        /**
+         * <p>Multiplier applied to cost, for cost-plus pricing (1.2 is a 20% markup).</p>
+         */
+        _FinalStage costPlusMultiplier(Optional<Double> costPlusMultiplier);
+
+        _FinalStage costPlusMultiplier(Double costPlusMultiplier);
+
+        /**
+         * <p>Revenue share rate in basis points (100 is 1%).</p>
+         */
+        _FinalStage revenueShareRateBasisPoints(Optional<Double> revenueShareRateBasisPoints);
+
+        _FinalStage revenueShareRateBasisPoints(Double revenueShareRateBasisPoints);
+
+        /**
+         * <p>Pinned rate card and its rates, for a rate-card line. Rate-card lines have no single unit price.</p>
+         */
+        _FinalStage rateCard(Optional<AmendmentAttributeStateRateCard> rateCard);
+
+        _FinalStage rateCard(AmendmentAttributeStateRateCard rateCard);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements QuantityStage, _FinalStage {
         private double quantity;
+
+        private Optional<AmendmentAttributeStateRateCard> rateCard = Optional.empty();
+
+        private Optional<Double> revenueShareRateBasisPoints = Optional.empty();
+
+        private Optional<Double> costPlusMultiplier = Optional.empty();
+
+        private Optional<Double> percentageValue = Optional.empty();
+
+        private Optional<List<AmendmentAttributeStateTiersItem>> tiers = Optional.empty();
+
+        private Optional<String> pricingModel = Optional.empty();
 
         private Optional<String> productId = Optional.empty();
 
@@ -285,6 +466,10 @@ public final class AmendmentAttributeState {
 
         private Optional<Double> totalAmountMinor = Optional.empty();
 
+        private Optional<String> unitName = Optional.empty();
+
+        private Optional<Double> unitSize = Optional.empty();
+
         private Optional<Double> unitPriceMinor = Optional.empty();
 
         @JsonAnySetter
@@ -296,6 +481,8 @@ public final class AmendmentAttributeState {
         public Builder from(AmendmentAttributeState other) {
             quantity(other.getQuantity());
             unitPriceMinor(other.getUnitPriceMinor());
+            unitSize(other.getUnitSize());
+            unitName(other.getUnitName());
             totalAmountMinor(other.getTotalAmountMinor());
             creditCost(other.getCreditCost());
             creditBenefitAmount(other.getCreditBenefitAmount());
@@ -304,6 +491,12 @@ public final class AmendmentAttributeState {
             chargeType(other.getChargeType());
             meteredUsage(other.getMeteredUsage());
             productId(other.getProductId());
+            pricingModel(other.getPricingModel());
+            tiers(other.getTiers());
+            percentageValue(other.getPercentageValue());
+            costPlusMultiplier(other.getCostPlusMultiplier());
+            revenueShareRateBasisPoints(other.getRevenueShareRateBasisPoints());
+            rateCard(other.getRateCard());
             return this;
         }
 
@@ -316,6 +509,126 @@ public final class AmendmentAttributeState {
         @JsonSetter("quantity")
         public _FinalStage quantity(double quantity) {
             this.quantity = quantity;
+            return this;
+        }
+
+        /**
+         * <p>Pinned rate card and its rates, for a rate-card line. Rate-card lines have no single unit price.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage rateCard(AmendmentAttributeStateRateCard rateCard) {
+            this.rateCard = Optional.ofNullable(rateCard);
+            return this;
+        }
+
+        /**
+         * <p>Pinned rate card and its rates, for a rate-card line. Rate-card lines have no single unit price.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "rateCard", nulls = Nulls.SKIP)
+        public _FinalStage rateCard(Optional<AmendmentAttributeStateRateCard> rateCard) {
+            this.rateCard = rateCard;
+            return this;
+        }
+
+        /**
+         * <p>Revenue share rate in basis points (100 is 1%).</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage revenueShareRateBasisPoints(Double revenueShareRateBasisPoints) {
+            this.revenueShareRateBasisPoints = Optional.ofNullable(revenueShareRateBasisPoints);
+            return this;
+        }
+
+        /**
+         * <p>Revenue share rate in basis points (100 is 1%).</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "revenueShareRateBasisPoints", nulls = Nulls.SKIP)
+        public _FinalStage revenueShareRateBasisPoints(Optional<Double> revenueShareRateBasisPoints) {
+            this.revenueShareRateBasisPoints = revenueShareRateBasisPoints;
+            return this;
+        }
+
+        /**
+         * <p>Multiplier applied to cost, for cost-plus pricing (1.2 is a 20% markup).</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage costPlusMultiplier(Double costPlusMultiplier) {
+            this.costPlusMultiplier = Optional.ofNullable(costPlusMultiplier);
+            return this;
+        }
+
+        /**
+         * <p>Multiplier applied to cost, for cost-plus pricing (1.2 is a 20% markup).</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "costPlusMultiplier", nulls = Nulls.SKIP)
+        public _FinalStage costPlusMultiplier(Optional<Double> costPlusMultiplier) {
+            this.costPlusMultiplier = costPlusMultiplier;
+            return this;
+        }
+
+        /**
+         * <p>Percentage charged, for percent-of-total pricing.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage percentageValue(Double percentageValue) {
+            this.percentageValue = Optional.ofNullable(percentageValue);
+            return this;
+        }
+
+        /**
+         * <p>Percentage charged, for percent-of-total pricing.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "percentageValue", nulls = Nulls.SKIP)
+        public _FinalStage percentageValue(Optional<Double> percentageValue) {
+            this.percentageValue = percentageValue;
+            return this;
+        }
+
+        /**
+         * <p>Price tiers for volume and graduated pricing, in the attribute's currency.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage tiers(List<AmendmentAttributeStateTiersItem> tiers) {
+            this.tiers = Optional.ofNullable(tiers);
+            return this;
+        }
+
+        /**
+         * <p>Price tiers for volume and graduated pricing, in the attribute's currency.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "tiers", nulls = Nulls.SKIP)
+        public _FinalStage tiers(Optional<List<AmendmentAttributeStateTiersItem>> tiers) {
+            this.tiers = tiers;
+            return this;
+        }
+
+        /**
+         * <p>The pricing model, which says which of the fields below applies.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage pricingModel(String pricingModel) {
+            this.pricingModel = Optional.ofNullable(pricingModel);
+            return this;
+        }
+
+        /**
+         * <p>The pricing model, which says which of the fields below applies.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "pricingModel", nulls = Nulls.SKIP)
+        public _FinalStage pricingModel(Optional<String> pricingModel) {
+            this.pricingModel = pricingModel;
             return this;
         }
 
@@ -473,6 +786,46 @@ public final class AmendmentAttributeState {
         }
 
         /**
+         * <p>The priced unit's name (&quot;GB&quot;), when the price is per N raw units and names it.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage unitName(String unitName) {
+            this.unitName = Optional.ofNullable(unitName);
+            return this;
+        }
+
+        /**
+         * <p>The priced unit's name (&quot;GB&quot;), when the price is per N raw units and names it.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "unitName", nulls = Nulls.SKIP)
+        public _FinalStage unitName(Optional<String> unitName) {
+            this.unitName = unitName;
+            return this;
+        }
+
+        /**
+         * <p>How many raw units unitPriceMinor or creditCost is quoted per, for a price per N raw units. Absent for a per-raw-unit price.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage unitSize(Double unitSize) {
+            this.unitSize = Optional.ofNullable(unitSize);
+            return this;
+        }
+
+        /**
+         * <p>How many raw units unitPriceMinor or creditCost is quoted per, for a price per N raw units. Absent for a per-raw-unit price.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "unitSize", nulls = Nulls.SKIP)
+        public _FinalStage unitSize(Optional<Double> unitSize) {
+            this.unitSize = unitSize;
+            return this;
+        }
+
+        /**
          * <p>Unit price in cents. Absent when no single per-unit rate exists (tiered models).</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -497,6 +850,8 @@ public final class AmendmentAttributeState {
             return new AmendmentAttributeState(
                     quantity,
                     unitPriceMinor,
+                    unitSize,
+                    unitName,
                     totalAmountMinor,
                     creditCost,
                     creditBenefitAmount,
@@ -505,6 +860,12 @@ public final class AmendmentAttributeState {
                     chargeType,
                     meteredUsage,
                     productId,
+                    pricingModel,
+                    tiers,
+                    percentageValue,
+                    costPlusMultiplier,
+                    revenueShareRateBasisPoints,
+                    rateCard,
                     additionalProperties);
         }
     }

@@ -33,6 +33,8 @@ public final class AmendmentAttributeOptions {
 
     private final Optional<String> lockedReason;
 
+    private final Optional<String> lockedCode;
+
     private final Map<String, Object> additionalProperties;
 
     private AmendmentAttributeOptions(
@@ -41,12 +43,14 @@ public final class AmendmentAttributeOptions {
             boolean meteredUsage,
             List<AmendmentIntentOptions> intents,
             Optional<String> lockedReason,
+            Optional<String> lockedCode,
             Map<String, Object> additionalProperties) {
         this.orderLineAttributeId = orderLineAttributeId;
         this.state = state;
         this.meteredUsage = meteredUsage;
         this.intents = intents;
         this.lockedReason = lockedReason;
+        this.lockedCode = lockedCode;
         this.additionalProperties = additionalProperties;
     }
 
@@ -80,11 +84,19 @@ public final class AmendmentAttributeOptions {
     }
 
     /**
-     * @return Set when this attribute cannot be amended, for example seat-based charges.
+     * @return Set when this attribute cannot be amended, for example seat-based charges, or, in options for a later date, metered usage or credits a scheduled amendment cannot change yet.
      */
     @JsonProperty("lockedReason")
     public Optional<String> getLockedReason() {
         return lockedReason;
+    }
+
+    /**
+     * @return The refusal code behind <code>lockedReason</code>, when there is one: <code>SCHEDULED_USAGE_NOT_SUPPORTED</code> in options for a later date on a line carrying metered usage.
+     */
+    @JsonProperty("lockedCode")
+    public Optional<String> getLockedCode() {
+        return lockedCode;
     }
 
     @java.lang.Override
@@ -103,12 +115,19 @@ public final class AmendmentAttributeOptions {
                 && state.equals(other.state)
                 && meteredUsage == other.meteredUsage
                 && intents.equals(other.intents)
-                && lockedReason.equals(other.lockedReason);
+                && lockedReason.equals(other.lockedReason)
+                && lockedCode.equals(other.lockedCode);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.orderLineAttributeId, this.state, this.meteredUsage, this.intents, this.lockedReason);
+        return Objects.hash(
+                this.orderLineAttributeId,
+                this.state,
+                this.meteredUsage,
+                this.intents,
+                this.lockedReason,
+                this.lockedCode);
     }
 
     @java.lang.Override
@@ -153,11 +172,18 @@ public final class AmendmentAttributeOptions {
         _FinalStage addAllIntents(List<AmendmentIntentOptions> intents);
 
         /**
-         * <p>Set when this attribute cannot be amended, for example seat-based charges.</p>
+         * <p>Set when this attribute cannot be amended, for example seat-based charges, or, in options for a later date, metered usage or credits a scheduled amendment cannot change yet.</p>
          */
         _FinalStage lockedReason(Optional<String> lockedReason);
 
         _FinalStage lockedReason(String lockedReason);
+
+        /**
+         * <p>The refusal code behind <code>lockedReason</code>, when there is one: <code>SCHEDULED_USAGE_NOT_SUPPORTED</code> in options for a later date on a line carrying metered usage.</p>
+         */
+        _FinalStage lockedCode(Optional<String> lockedCode);
+
+        _FinalStage lockedCode(String lockedCode);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -167,6 +193,8 @@ public final class AmendmentAttributeOptions {
         private AmendmentAttributeState state;
 
         private boolean meteredUsage;
+
+        private Optional<String> lockedCode = Optional.empty();
 
         private Optional<String> lockedReason = Optional.empty();
 
@@ -184,6 +212,7 @@ public final class AmendmentAttributeOptions {
             meteredUsage(other.getMeteredUsage());
             intents(other.getIntents());
             lockedReason(other.getLockedReason());
+            lockedCode(other.getLockedCode());
             return this;
         }
 
@@ -220,7 +249,27 @@ public final class AmendmentAttributeOptions {
         }
 
         /**
-         * <p>Set when this attribute cannot be amended, for example seat-based charges.</p>
+         * <p>The refusal code behind <code>lockedReason</code>, when there is one: <code>SCHEDULED_USAGE_NOT_SUPPORTED</code> in options for a later date on a line carrying metered usage.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage lockedCode(String lockedCode) {
+            this.lockedCode = Optional.ofNullable(lockedCode);
+            return this;
+        }
+
+        /**
+         * <p>The refusal code behind <code>lockedReason</code>, when there is one: <code>SCHEDULED_USAGE_NOT_SUPPORTED</code> in options for a later date on a line carrying metered usage.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "lockedCode", nulls = Nulls.SKIP)
+        public _FinalStage lockedCode(Optional<String> lockedCode) {
+            this.lockedCode = lockedCode;
+            return this;
+        }
+
+        /**
+         * <p>Set when this attribute cannot be amended, for example seat-based charges, or, in options for a later date, metered usage or credits a scheduled amendment cannot change yet.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -230,7 +279,7 @@ public final class AmendmentAttributeOptions {
         }
 
         /**
-         * <p>Set when this attribute cannot be amended, for example seat-based charges.</p>
+         * <p>Set when this attribute cannot be amended, for example seat-based charges, or, in options for a later date, metered usage or credits a scheduled amendment cannot change yet.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "lockedReason", nulls = Nulls.SKIP)
@@ -273,7 +322,7 @@ public final class AmendmentAttributeOptions {
         @java.lang.Override
         public AmendmentAttributeOptions build() {
             return new AmendmentAttributeOptions(
-                    orderLineAttributeId, state, meteredUsage, intents, lockedReason, additionalProperties);
+                    orderLineAttributeId, state, meteredUsage, intents, lockedReason, lockedCode, additionalProperties);
         }
     }
 }

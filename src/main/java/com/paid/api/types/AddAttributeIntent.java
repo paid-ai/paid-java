@@ -30,6 +30,8 @@ public final class AddAttributeIntent {
 
     private final String lineName;
 
+    private final Optional<AddAttributeIntentPriceSource> priceSource;
+
     private final Map<String, Object> pricing;
 
     private final int quantity;
@@ -40,6 +42,8 @@ public final class AddAttributeIntent {
 
     private final Optional<AddAttributeIntentCreditGrant> creditGrant;
 
+    private final Optional<AddAttributeIntentRateCard> rateCard;
+
     private final Optional<AddAttributeIntentTreatment> treatment;
 
     private final Map<String, Object> additionalProperties;
@@ -49,22 +53,26 @@ public final class AddAttributeIntent {
             Optional<String> planProductId,
             Optional<String> productAttributeId,
             String lineName,
+            Optional<AddAttributeIntentPriceSource> priceSource,
             Map<String, Object> pricing,
             int quantity,
             Optional<String> currency,
             Optional<AddAttributeIntentChargeStub> chargeStub,
             Optional<AddAttributeIntentCreditGrant> creditGrant,
+            Optional<AddAttributeIntentRateCard> rateCard,
             Optional<AddAttributeIntentTreatment> treatment,
             Map<String, Object> additionalProperties) {
         this.productId = productId;
         this.planProductId = planProductId;
         this.productAttributeId = productAttributeId;
         this.lineName = lineName;
+        this.priceSource = priceSource;
         this.pricing = pricing;
         this.quantity = quantity;
         this.currency = currency;
         this.chargeStub = chargeStub;
         this.creditGrant = creditGrant;
+        this.rateCard = rateCard;
         this.treatment = treatment;
         this.additionalProperties = additionalProperties;
     }
@@ -102,6 +110,14 @@ public final class AddAttributeIntent {
     }
 
     /**
+     * @return Source of the supplied price. Linked attributes default to <code>catalog</code>. Set <code>custom</code> for an intentional override, including a free <code>0</code> price.
+     */
+    @JsonProperty("priceSource")
+    public Optional<AddAttributeIntentPriceSource> getPriceSource() {
+        return priceSource;
+    }
+
+    /**
      * @return Full pricing JSON. Prefer <code>addFromCatalog</code> or <code>newUnitPriceMinor</code> unless you are replacing the pricing shape.
      */
     @JsonProperty("pricing")
@@ -136,6 +152,14 @@ public final class AddAttributeIntent {
     }
 
     /**
+     * @return Adds a rate-card line pinned to this card and version. Required when <code>pricing.pricingModel</code> is <code>RateCard</code>, and only valid with RateCard usage pricing billed in arrears. The card must price the order's currency, and the order must have the line's product. Needs the rate cards beta.
+     */
+    @JsonProperty("rateCard")
+    public Optional<AddAttributeIntentRateCard> getRateCard() {
+        return rateCard;
+    }
+
+    /**
      * @return Recurring charges pick next-cycle vs settle-now. Usage price changes pick new usage only vs the whole current period.
      */
     @JsonProperty("treatment")
@@ -159,11 +183,13 @@ public final class AddAttributeIntent {
                 && planProductId.equals(other.planProductId)
                 && productAttributeId.equals(other.productAttributeId)
                 && lineName.equals(other.lineName)
+                && priceSource.equals(other.priceSource)
                 && pricing.equals(other.pricing)
                 && quantity == other.quantity
                 && currency.equals(other.currency)
                 && chargeStub.equals(other.chargeStub)
                 && creditGrant.equals(other.creditGrant)
+                && rateCard.equals(other.rateCard)
                 && treatment.equals(other.treatment);
     }
 
@@ -174,11 +200,13 @@ public final class AddAttributeIntent {
                 this.planProductId,
                 this.productAttributeId,
                 this.lineName,
+                this.priceSource,
                 this.pricing,
                 this.quantity,
                 this.currency,
                 this.chargeStub,
                 this.creditGrant,
+                this.rateCard,
                 this.treatment);
     }
 
@@ -229,6 +257,13 @@ public final class AddAttributeIntent {
         _FinalStage productAttributeId(String productAttributeId);
 
         /**
+         * <p>Source of the supplied price. Linked attributes default to <code>catalog</code>. Set <code>custom</code> for an intentional override, including a free <code>0</code> price.</p>
+         */
+        _FinalStage priceSource(Optional<AddAttributeIntentPriceSource> priceSource);
+
+        _FinalStage priceSource(AddAttributeIntentPriceSource priceSource);
+
+        /**
          * <p>Full pricing JSON. Prefer <code>addFromCatalog</code> or <code>newUnitPriceMinor</code> unless you are replacing the pricing shape.</p>
          */
         _FinalStage pricing(Map<String, Object> pricing);
@@ -256,6 +291,13 @@ public final class AddAttributeIntent {
         _FinalStage creditGrant(AddAttributeIntentCreditGrant creditGrant);
 
         /**
+         * <p>Adds a rate-card line pinned to this card and version. Required when <code>pricing.pricingModel</code> is <code>RateCard</code>, and only valid with RateCard usage pricing billed in arrears. The card must price the order's currency, and the order must have the line's product. Needs the rate cards beta.</p>
+         */
+        _FinalStage rateCard(Optional<AddAttributeIntentRateCard> rateCard);
+
+        _FinalStage rateCard(AddAttributeIntentRateCard rateCard);
+
+        /**
          * <p>Recurring charges pick next-cycle vs settle-now. Usage price changes pick new usage only vs the whole current period.</p>
          */
         _FinalStage treatment(Optional<AddAttributeIntentTreatment> treatment);
@@ -273,6 +315,8 @@ public final class AddAttributeIntent {
 
         private Optional<AddAttributeIntentTreatment> treatment = Optional.empty();
 
+        private Optional<AddAttributeIntentRateCard> rateCard = Optional.empty();
+
         private Optional<AddAttributeIntentCreditGrant> creditGrant = Optional.empty();
 
         private Optional<AddAttributeIntentChargeStub> chargeStub = Optional.empty();
@@ -280,6 +324,8 @@ public final class AddAttributeIntent {
         private Optional<String> currency = Optional.empty();
 
         private Map<String, Object> pricing = new LinkedHashMap<>();
+
+        private Optional<AddAttributeIntentPriceSource> priceSource = Optional.empty();
 
         private Optional<String> productAttributeId = Optional.empty();
 
@@ -296,11 +342,13 @@ public final class AddAttributeIntent {
             planProductId(other.getPlanProductId());
             productAttributeId(other.getProductAttributeId());
             lineName(other.getLineName());
+            priceSource(other.getPriceSource());
             pricing(other.getPricing());
             quantity(other.getQuantity());
             currency(other.getCurrency());
             chargeStub(other.getChargeStub());
             creditGrant(other.getCreditGrant());
+            rateCard(other.getRateCard());
             treatment(other.getTreatment());
             return this;
         }
@@ -353,6 +401,26 @@ public final class AddAttributeIntent {
         @JsonSetter(value = "treatment", nulls = Nulls.SKIP)
         public _FinalStage treatment(Optional<AddAttributeIntentTreatment> treatment) {
             this.treatment = treatment;
+            return this;
+        }
+
+        /**
+         * <p>Adds a rate-card line pinned to this card and version. Required when <code>pricing.pricingModel</code> is <code>RateCard</code>, and only valid with RateCard usage pricing billed in arrears. The card must price the order's currency, and the order must have the line's product. Needs the rate cards beta.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage rateCard(AddAttributeIntentRateCard rateCard) {
+            this.rateCard = Optional.ofNullable(rateCard);
+            return this;
+        }
+
+        /**
+         * <p>Adds a rate-card line pinned to this card and version. Required when <code>pricing.pricingModel</code> is <code>RateCard</code>, and only valid with RateCard usage pricing billed in arrears. The card must price the order's currency, and the order must have the line's product. Needs the rate cards beta.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "rateCard", nulls = Nulls.SKIP)
+        public _FinalStage rateCard(Optional<AddAttributeIntentRateCard> rateCard) {
+            this.rateCard = rateCard;
             return this;
         }
 
@@ -441,6 +509,26 @@ public final class AddAttributeIntent {
         }
 
         /**
+         * <p>Source of the supplied price. Linked attributes default to <code>catalog</code>. Set <code>custom</code> for an intentional override, including a free <code>0</code> price.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage priceSource(AddAttributeIntentPriceSource priceSource) {
+            this.priceSource = Optional.ofNullable(priceSource);
+            return this;
+        }
+
+        /**
+         * <p>Source of the supplied price. Linked attributes default to <code>catalog</code>. Set <code>custom</code> for an intentional override, including a free <code>0</code> price.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "priceSource", nulls = Nulls.SKIP)
+        public _FinalStage priceSource(Optional<AddAttributeIntentPriceSource> priceSource) {
+            this.priceSource = priceSource;
+            return this;
+        }
+
+        /**
          * <p>Catalog product attribute UUID, when known.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
@@ -487,11 +575,13 @@ public final class AddAttributeIntent {
                     planProductId,
                     productAttributeId,
                     lineName,
+                    priceSource,
                     pricing,
                     quantity,
                     currency,
                     chargeStub,
                     creditGrant,
+                    rateCard,
                     treatment,
                     additionalProperties);
         }

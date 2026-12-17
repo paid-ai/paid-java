@@ -65,7 +65,7 @@ public final class UpdatePricingIntent {
     }
 
     /**
-     * @return Full pricing JSON. Prefer <code>addFromCatalog</code> or <code>newUnitPriceMinor</code> unless you are replacing the pricing shape.
+     * @return The full new pricing. Copy the unitPriceDecimal of each rate you aren't changing. To set a new price that replaces a saved sub-cent price, send it as unitPriceDecimal, even a whole number such as &quot;500&quot; or &quot;0&quot;; this needs sub-cent pricing to be on for your organization. unitPrice alone never clears a saved sub-cent price, and one you leave out is kept only while the rate is unchanged. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.
      */
     @JsonProperty("newPricing")
     public Optional<Map<String, Object>> getNewPricing() {
@@ -142,7 +142,7 @@ public final class UpdatePricingIntent {
         _FinalStage newUnitPriceMinor(Integer newUnitPriceMinor);
 
         /**
-         * <p>Full pricing JSON. Prefer <code>addFromCatalog</code> or <code>newUnitPriceMinor</code> unless you are replacing the pricing shape.</p>
+         * <p>The full new pricing. Copy the unitPriceDecimal of each rate you aren't changing. To set a new price that replaces a saved sub-cent price, send it as unitPriceDecimal, even a whole number such as &quot;500&quot; or &quot;0&quot;; this needs sub-cent pricing to be on for your organization. unitPrice alone never clears a saved sub-cent price, and one you leave out is kept only while the rate is unchanged. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
          */
         _FinalStage newPricing(Optional<Map<String, Object>> newPricing);
 
@@ -244,7 +244,7 @@ public final class UpdatePricingIntent {
         }
 
         /**
-         * <p>Full pricing JSON. Prefer <code>addFromCatalog</code> or <code>newUnitPriceMinor</code> unless you are replacing the pricing shape.</p>
+         * <p>The full new pricing. Copy the unitPriceDecimal of each rate you aren't changing. To set a new price that replaces a saved sub-cent price, send it as unitPriceDecimal, even a whole number such as &quot;500&quot; or &quot;0&quot;; this needs sub-cent pricing to be on for your organization. unitPrice alone never clears a saved sub-cent price, and one you leave out is kept only while the rate is unchanged. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -254,7 +254,7 @@ public final class UpdatePricingIntent {
         }
 
         /**
-         * <p>Full pricing JSON. Prefer <code>addFromCatalog</code> or <code>newUnitPriceMinor</code> unless you are replacing the pricing shape.</p>
+         * <p>The full new pricing. Copy the unitPriceDecimal of each rate you aren't changing. To set a new price that replaces a saved sub-cent price, send it as unitPriceDecimal, even a whole number such as &quot;500&quot; or &quot;0&quot;; this needs sub-cent pricing to be on for your organization. unitPrice alone never clears a saved sub-cent price, and one you leave out is kept only while the rate is unchanged. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "newPricing", nulls = Nulls.SKIP)

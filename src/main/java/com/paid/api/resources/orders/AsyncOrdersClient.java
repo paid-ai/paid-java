@@ -65,14 +65,14 @@ public class AsyncOrdersClient {
     }
 
     /**
-     * Creates a new order for the organization
+     * Creates a new order for the organization. If draft pricing cannot be confirmed, returns 503 BILLING_UNAVAILABLE only after deleting the new draft. A retained order returns 409 ORDER_RETAINED with its order id and externalId in details: a draft whose pricing could not be confirmed, or an active order whose activation failed after billing had started and could not be undone. Retrieve that order and check its state instead of repeating creation. An externalId that another order in the organization already has for overlapping dates, drafts included, returns 409 ORDER_EXTERNAL_ID_TAKEN naming that order. An endDate at midnight covers that whole day, so an order may reuse the externalId from the day after the other's midnight endDate, or from the exact instant of any other endDate.
      */
     public CompletableFuture<Order> createOrder(CreateOrderRequest request) {
         return this.rawClient.createOrder(request).thenApply(response -> response.body());
     }
 
     /**
-     * Creates a new order for the organization
+     * Creates a new order for the organization. If draft pricing cannot be confirmed, returns 503 BILLING_UNAVAILABLE only after deleting the new draft. A retained order returns 409 ORDER_RETAINED with its order id and externalId in details: a draft whose pricing could not be confirmed, or an active order whose activation failed after billing had started and could not be undone. Retrieve that order and check its state instead of repeating creation. An externalId that another order in the organization already has for overlapping dates, drafts included, returns 409 ORDER_EXTERNAL_ID_TAKEN naming that order. An endDate at midnight covers that whole day, so an order may reuse the externalId from the day after the other's midnight endDate, or from the exact instant of any other endDate.
      */
     public CompletableFuture<Order> createOrder(CreateOrderRequest request, RequestOptions requestOptions) {
         return this.rawClient.createOrder(request, requestOptions).thenApply(response -> response.body());
@@ -101,21 +101,21 @@ public class AsyncOrdersClient {
     }
 
     /**
-     * Update an order by ID. creationState must equal the order's current state; activate a draft order with POST /orders/{id}/activate.
+     * Update an order by ID. creationState must equal the order's current state; activate a draft order with POST /orders/{id}/activate. A new externalId, an earlier startDate or a later endDate that would overlap another order with the same externalId returns 409 ORDER_EXTERNAL_ID_TAKEN naming that order; shortening an order is always allowed.
      */
     public CompletableFuture<Order> updateOrderById(String id) {
         return this.rawClient.updateOrderById(id).thenApply(response -> response.body());
     }
 
     /**
-     * Update an order by ID. creationState must equal the order's current state; activate a draft order with POST /orders/{id}/activate.
+     * Update an order by ID. creationState must equal the order's current state; activate a draft order with POST /orders/{id}/activate. A new externalId, an earlier startDate or a later endDate that would overlap another order with the same externalId returns 409 ORDER_EXTERNAL_ID_TAKEN naming that order; shortening an order is always allowed.
      */
     public CompletableFuture<Order> updateOrderById(String id, UpdateOrderRequest request) {
         return this.rawClient.updateOrderById(id, request).thenApply(response -> response.body());
     }
 
     /**
-     * Update an order by ID. creationState must equal the order's current state; activate a draft order with POST /orders/{id}/activate.
+     * Update an order by ID. creationState must equal the order's current state; activate a draft order with POST /orders/{id}/activate. A new externalId, an earlier startDate or a later endDate that would overlap another order with the same externalId returns 409 ORDER_EXTERNAL_ID_TAKEN naming that order; shortening an order is always allowed.
      */
     public CompletableFuture<Order> updateOrderById(
             String id, UpdateOrderRequest request, RequestOptions requestOptions) {
@@ -247,14 +247,14 @@ public class AsyncOrdersClient {
     }
 
     /**
-     * Creates or updates a customer, an optional contact, the products on the order, and the order with its lines, in one call. Each record is matched by its <code>externalId</code>, so you can send the same deal again after it changes in your CRM. Returns 201 Created when the order is new, and 200 OK when an existing draft order with the same <code>externalId</code> was updated. Treat both as success. Re-provisioning an order that is already active returns 409 <code>ORDER_ALREADY_ACTIVE</code>; change an active order through the amendments API instead. Amounts are whole numbers in minor currency units (cents).
+     * Creates or updates a customer, an optional contact, the products on the order, and the order with its lines, in one call. Each record is matched by its <code>externalId</code>, so you can send the same deal again after it changes in your CRM. Returns 201 Created when the order is new, and 200 OK when an existing draft order with the same <code>externalId</code> was updated. Treat both as success. Re-provisioning an order that is already active returns 409 <code>ORDER_ALREADY_ACTIVE</code>; change an active order through the amendments API instead. Where several orders have had the <code>externalId</code> one after another, the latest-starting one is the one matched. New dates that would overlap another order with the same <code>externalId</code> return 409 <code>ORDER_EXTERNAL_ID_TAKEN</code> naming that order. A 503 <code>BILLING_UNAVAILABLE</code> means draft pricing could not be confirmed and any newly created draft was deleted; send the same request again with the same idempotency key. If a new draft is retained, returns 409 <code>ORDER_RETAINED</code> with its order id and externalId in <code>details</code>. Retrieve that order and check its state instead of repeating creation. Amounts are whole numbers in minor currency units (cents).
      */
     public CompletableFuture<ProvisionResponse> upsertOrderByExternalId(ProvisionRequest request) {
         return this.rawClient.upsertOrderByExternalId(request).thenApply(response -> response.body());
     }
 
     /**
-     * Creates or updates a customer, an optional contact, the products on the order, and the order with its lines, in one call. Each record is matched by its <code>externalId</code>, so you can send the same deal again after it changes in your CRM. Returns 201 Created when the order is new, and 200 OK when an existing draft order with the same <code>externalId</code> was updated. Treat both as success. Re-provisioning an order that is already active returns 409 <code>ORDER_ALREADY_ACTIVE</code>; change an active order through the amendments API instead. Amounts are whole numbers in minor currency units (cents).
+     * Creates or updates a customer, an optional contact, the products on the order, and the order with its lines, in one call. Each record is matched by its <code>externalId</code>, so you can send the same deal again after it changes in your CRM. Returns 201 Created when the order is new, and 200 OK when an existing draft order with the same <code>externalId</code> was updated. Treat both as success. Re-provisioning an order that is already active returns 409 <code>ORDER_ALREADY_ACTIVE</code>; change an active order through the amendments API instead. Where several orders have had the <code>externalId</code> one after another, the latest-starting one is the one matched. New dates that would overlap another order with the same <code>externalId</code> return 409 <code>ORDER_EXTERNAL_ID_TAKEN</code> naming that order. A 503 <code>BILLING_UNAVAILABLE</code> means draft pricing could not be confirmed and any newly created draft was deleted; send the same request again with the same idempotency key. If a new draft is retained, returns 409 <code>ORDER_RETAINED</code> with its order id and externalId in <code>details</code>. Retrieve that order and check its state instead of repeating creation. Amounts are whole numbers in minor currency units (cents).
      */
     public CompletableFuture<ProvisionResponse> upsertOrderByExternalId(
             ProvisionRequest request, RequestOptions requestOptions) {

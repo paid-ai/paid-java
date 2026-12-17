@@ -31,6 +31,8 @@ public final class AmendmentLineOptions {
 
     private final Optional<String> lockedReason;
 
+    private final Optional<String> lockedCode;
+
     private final Map<String, Object> additionalProperties;
 
     private AmendmentLineOptions(
@@ -38,11 +40,13 @@ public final class AmendmentLineOptions {
             List<AmendmentAttributeOptions> attributes,
             Optional<List<AmendmentIntentOptions>> intents,
             Optional<String> lockedReason,
+            Optional<String> lockedCode,
             Map<String, Object> additionalProperties) {
         this.orderLineId = orderLineId;
         this.attributes = attributes;
         this.intents = intents;
         this.lockedReason = lockedReason;
+        this.lockedCode = lockedCode;
         this.additionalProperties = additionalProperties;
     }
 
@@ -68,11 +72,19 @@ public final class AmendmentLineOptions {
     }
 
     /**
-     * @return Set when this line cannot be amended.
+     * @return Set when this line cannot be amended, for example in options for a later date when it carries metered usage or credits.
      */
     @JsonProperty("lockedReason")
     public Optional<String> getLockedReason() {
         return lockedReason;
+    }
+
+    /**
+     * @return The refusal code behind <code>lockedReason</code>, when there is one: <code>SCHEDULED_USAGE_NOT_SUPPORTED</code> in options for a later date on a line carrying metered usage.
+     */
+    @JsonProperty("lockedCode")
+    public Optional<String> getLockedCode() {
+        return lockedCode;
     }
 
     @java.lang.Override
@@ -90,12 +102,13 @@ public final class AmendmentLineOptions {
         return orderLineId.equals(other.orderLineId)
                 && attributes.equals(other.attributes)
                 && intents.equals(other.intents)
-                && lockedReason.equals(other.lockedReason);
+                && lockedReason.equals(other.lockedReason)
+                && lockedCode.equals(other.lockedCode);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.orderLineId, this.attributes, this.intents, this.lockedReason);
+        return Objects.hash(this.orderLineId, this.attributes, this.intents, this.lockedReason, this.lockedCode);
     }
 
     @java.lang.Override
@@ -133,16 +146,25 @@ public final class AmendmentLineOptions {
         _FinalStage intents(List<AmendmentIntentOptions> intents);
 
         /**
-         * <p>Set when this line cannot be amended.</p>
+         * <p>Set when this line cannot be amended, for example in options for a later date when it carries metered usage or credits.</p>
          */
         _FinalStage lockedReason(Optional<String> lockedReason);
 
         _FinalStage lockedReason(String lockedReason);
+
+        /**
+         * <p>The refusal code behind <code>lockedReason</code>, when there is one: <code>SCHEDULED_USAGE_NOT_SUPPORTED</code> in options for a later date on a line carrying metered usage.</p>
+         */
+        _FinalStage lockedCode(Optional<String> lockedCode);
+
+        _FinalStage lockedCode(String lockedCode);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements OrderLineIdStage, _FinalStage {
         private String orderLineId;
+
+        private Optional<String> lockedCode = Optional.empty();
 
         private Optional<String> lockedReason = Optional.empty();
 
@@ -161,6 +183,7 @@ public final class AmendmentLineOptions {
             attributes(other.getAttributes());
             intents(other.getIntents());
             lockedReason(other.getLockedReason());
+            lockedCode(other.getLockedCode());
             return this;
         }
 
@@ -177,7 +200,27 @@ public final class AmendmentLineOptions {
         }
 
         /**
-         * <p>Set when this line cannot be amended.</p>
+         * <p>The refusal code behind <code>lockedReason</code>, when there is one: <code>SCHEDULED_USAGE_NOT_SUPPORTED</code> in options for a later date on a line carrying metered usage.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage lockedCode(String lockedCode) {
+            this.lockedCode = Optional.ofNullable(lockedCode);
+            return this;
+        }
+
+        /**
+         * <p>The refusal code behind <code>lockedReason</code>, when there is one: <code>SCHEDULED_USAGE_NOT_SUPPORTED</code> in options for a later date on a line carrying metered usage.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "lockedCode", nulls = Nulls.SKIP)
+        public _FinalStage lockedCode(Optional<String> lockedCode) {
+            this.lockedCode = lockedCode;
+            return this;
+        }
+
+        /**
+         * <p>Set when this line cannot be amended, for example in options for a later date when it carries metered usage or credits.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override
@@ -187,7 +230,7 @@ public final class AmendmentLineOptions {
         }
 
         /**
-         * <p>Set when this line cannot be amended.</p>
+         * <p>Set when this line cannot be amended, for example in options for a later date when it carries metered usage or credits.</p>
          */
         @java.lang.Override
         @JsonSetter(value = "lockedReason", nulls = Nulls.SKIP)
@@ -238,7 +281,8 @@ public final class AmendmentLineOptions {
 
         @java.lang.Override
         public AmendmentLineOptions build() {
-            return new AmendmentLineOptions(orderLineId, attributes, intents, lockedReason, additionalProperties);
+            return new AmendmentLineOptions(
+                    orderLineId, attributes, intents, lockedReason, lockedCode, additionalProperties);
         }
     }
 }

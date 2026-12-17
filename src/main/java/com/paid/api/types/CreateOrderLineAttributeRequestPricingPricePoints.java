@@ -21,6 +21,8 @@ import java.util.Optional;
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = CreateOrderLineAttributeRequestPricingPricePoints.Builder.class)
 public final class CreateOrderLineAttributeRequestPricingPricePoints {
+    private final Optional<String> unitPriceDecimal;
+
     private final Optional<String> currency;
 
     private final int unitPrice;
@@ -29,23 +31,37 @@ public final class CreateOrderLineAttributeRequestPricingPricePoints {
 
     private final Optional<Integer> includedQuantity;
 
+    private final Optional<String> minimumChargeDecimal;
+
     private final Optional<List<CreateOrderLineAttributeRequestPricingPricePointsTiersItem>> tiers;
 
     private final Map<String, Object> additionalProperties;
 
     private CreateOrderLineAttributeRequestPricingPricePoints(
+            Optional<String> unitPriceDecimal,
             Optional<String> currency,
             int unitPrice,
             Optional<Integer> minQuantity,
             Optional<Integer> includedQuantity,
+            Optional<String> minimumChargeDecimal,
             Optional<List<CreateOrderLineAttributeRequestPricingPricePointsTiersItem>> tiers,
             Map<String, Object> additionalProperties) {
+        this.unitPriceDecimal = unitPriceDecimal;
         this.currency = currency;
         this.unitPrice = unitPrice;
         this.minQuantity = minQuantity;
         this.includedQuantity = includedQuantity;
+        this.minimumChargeDecimal = minimumChargeDecimal;
         this.tiers = tiers;
         this.additionalProperties = additionalProperties;
+    }
+
+    /**
+     * @return This order's own price per unit as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: <code>&quot;0.04&quot;</code> is $0.0004. Use it for a per-unit usage price below a cent (platform, one-time and seat prices are whole cents), and keep sending unitPrice as a whole number: when unitPriceDecimal is present, it is the price. Requires sub-cent pricing to be on for your organization. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.
+     */
+    @JsonProperty("unitPriceDecimal")
+    public Optional<String> getUnitPriceDecimal() {
+        return unitPriceDecimal;
     }
 
     @JsonProperty("currency")
@@ -68,6 +84,14 @@ public final class CreateOrderLineAttributeRequestPricingPricePoints {
         return includedQuantity;
     }
 
+    /**
+     * @return The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits. This pricing replaces the product's, so leave it out for no minimum.
+     */
+    @JsonProperty("minimumChargeDecimal")
+    public Optional<String> getMinimumChargeDecimal() {
+        return minimumChargeDecimal;
+    }
+
     @JsonProperty("tiers")
     public Optional<List<CreateOrderLineAttributeRequestPricingPricePointsTiersItem>> getTiers() {
         return tiers;
@@ -86,16 +110,25 @@ public final class CreateOrderLineAttributeRequestPricingPricePoints {
     }
 
     private boolean equalTo(CreateOrderLineAttributeRequestPricingPricePoints other) {
-        return currency.equals(other.currency)
+        return unitPriceDecimal.equals(other.unitPriceDecimal)
+                && currency.equals(other.currency)
                 && unitPrice == other.unitPrice
                 && minQuantity.equals(other.minQuantity)
                 && includedQuantity.equals(other.includedQuantity)
+                && minimumChargeDecimal.equals(other.minimumChargeDecimal)
                 && tiers.equals(other.tiers);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.currency, this.unitPrice, this.minQuantity, this.includedQuantity, this.tiers);
+        return Objects.hash(
+                this.unitPriceDecimal,
+                this.currency,
+                this.unitPrice,
+                this.minQuantity,
+                this.includedQuantity,
+                this.minimumChargeDecimal,
+                this.tiers);
     }
 
     @java.lang.Override
@@ -116,6 +149,13 @@ public final class CreateOrderLineAttributeRequestPricingPricePoints {
     public interface _FinalStage {
         CreateOrderLineAttributeRequestPricingPricePoints build();
 
+        /**
+         * <p>This order's own price per unit as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: <code>&quot;0.04&quot;</code> is $0.0004. Use it for a per-unit usage price below a cent (platform, one-time and seat prices are whole cents), and keep sending unitPrice as a whole number: when unitPriceDecimal is present, it is the price. Requires sub-cent pricing to be on for your organization. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         */
+        _FinalStage unitPriceDecimal(Optional<String> unitPriceDecimal);
+
+        _FinalStage unitPriceDecimal(String unitPriceDecimal);
+
         _FinalStage currency(Optional<String> currency);
 
         _FinalStage currency(String currency);
@@ -128,6 +168,13 @@ public final class CreateOrderLineAttributeRequestPricingPricePoints {
 
         _FinalStage includedQuantity(Integer includedQuantity);
 
+        /**
+         * <p>The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits. This pricing replaces the product's, so leave it out for no minimum.</p>
+         */
+        _FinalStage minimumChargeDecimal(Optional<String> minimumChargeDecimal);
+
+        _FinalStage minimumChargeDecimal(String minimumChargeDecimal);
+
         _FinalStage tiers(Optional<List<CreateOrderLineAttributeRequestPricingPricePointsTiersItem>> tiers);
 
         _FinalStage tiers(List<CreateOrderLineAttributeRequestPricingPricePointsTiersItem> tiers);
@@ -139,11 +186,15 @@ public final class CreateOrderLineAttributeRequestPricingPricePoints {
 
         private Optional<List<CreateOrderLineAttributeRequestPricingPricePointsTiersItem>> tiers = Optional.empty();
 
+        private Optional<String> minimumChargeDecimal = Optional.empty();
+
         private Optional<Integer> includedQuantity = Optional.empty();
 
         private Optional<Integer> minQuantity = Optional.empty();
 
         private Optional<String> currency = Optional.empty();
+
+        private Optional<String> unitPriceDecimal = Optional.empty();
 
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
@@ -152,10 +203,12 @@ public final class CreateOrderLineAttributeRequestPricingPricePoints {
 
         @java.lang.Override
         public Builder from(CreateOrderLineAttributeRequestPricingPricePoints other) {
+            unitPriceDecimal(other.getUnitPriceDecimal());
             currency(other.getCurrency());
             unitPrice(other.getUnitPrice());
             minQuantity(other.getMinQuantity());
             includedQuantity(other.getIncludedQuantity());
+            minimumChargeDecimal(other.getMinimumChargeDecimal());
             tiers(other.getTiers());
             return this;
         }
@@ -177,6 +230,26 @@ public final class CreateOrderLineAttributeRequestPricingPricePoints {
         @JsonSetter(value = "tiers", nulls = Nulls.SKIP)
         public _FinalStage tiers(Optional<List<CreateOrderLineAttributeRequestPricingPricePointsTiersItem>> tiers) {
             this.tiers = tiers;
+            return this;
+        }
+
+        /**
+         * <p>The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits. This pricing replaces the product's, so leave it out for no minimum.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage minimumChargeDecimal(String minimumChargeDecimal) {
+            this.minimumChargeDecimal = Optional.ofNullable(minimumChargeDecimal);
+            return this;
+        }
+
+        /**
+         * <p>The least this usage price bills each billing period in this currency, before discounts, even with no usage: whole minor currency units as text (&quot;50000&quot; is $500.00). Only for per-unit, graduated or volume usage prices priced in money, not credits. This pricing replaces the product's, so leave it out for no minimum.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "minimumChargeDecimal", nulls = Nulls.SKIP)
+        public _FinalStage minimumChargeDecimal(Optional<String> minimumChargeDecimal) {
+            this.minimumChargeDecimal = minimumChargeDecimal;
             return this;
         }
 
@@ -219,10 +292,37 @@ public final class CreateOrderLineAttributeRequestPricingPricePoints {
             return this;
         }
 
+        /**
+         * <p>This order's own price per unit as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: <code>&quot;0.04&quot;</code> is $0.0004. Use it for a per-unit usage price below a cent (platform, one-time and seat prices are whole cents), and keep sending unitPrice as a whole number: when unitPriceDecimal is present, it is the price. Requires sub-cent pricing to be on for your organization. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage unitPriceDecimal(String unitPriceDecimal) {
+            this.unitPriceDecimal = Optional.ofNullable(unitPriceDecimal);
+            return this;
+        }
+
+        /**
+         * <p>This order's own price per unit as exact decimal text in the currency's smallest unit (cents for USD), with up to 15 decimal places: <code>&quot;0.04&quot;</code> is $0.0004. Use it for a per-unit usage price below a cent (platform, one-time and seat prices are whole cents), and keep sending unitPrice as a whole number: when unitPriceDecimal is present, it is the price. Requires sub-cent pricing to be on for your organization. See <a href="https://docs.paid.ai/documentation/billing/sub-cent-pricing">Sub-cent pricing</a>.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "unitPriceDecimal", nulls = Nulls.SKIP)
+        public _FinalStage unitPriceDecimal(Optional<String> unitPriceDecimal) {
+            this.unitPriceDecimal = unitPriceDecimal;
+            return this;
+        }
+
         @java.lang.Override
         public CreateOrderLineAttributeRequestPricingPricePoints build() {
             return new CreateOrderLineAttributeRequestPricingPricePoints(
-                    currency, unitPrice, minQuantity, includedQuantity, tiers, additionalProperties);
+                    unitPriceDecimal,
+                    currency,
+                    unitPrice,
+                    minQuantity,
+                    includedQuantity,
+                    minimumChargeDecimal,
+                    tiers,
+                    additionalProperties);
         }
     }
 }

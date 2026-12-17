@@ -47,6 +47,8 @@ public final class AmendmentPlan {
 
     private final String planHash;
 
+    private final Optional<Boolean> scheduled;
+
     private final Map<String, Object> additionalProperties;
 
     private AmendmentPlan(
@@ -61,6 +63,7 @@ public final class AmendmentPlan {
             Optional<List<AmendmentPlanTreatmentResolution>> treatmentsResolved,
             Optional<List<AmendmentPlanAttributeDiff>> stateDiff,
             String planHash,
+            Optional<Boolean> scheduled,
             Map<String, Object> additionalProperties) {
         this.planVersion = planVersion;
         this.orderId = orderId;
@@ -73,6 +76,7 @@ public final class AmendmentPlan {
         this.treatmentsResolved = treatmentsResolved;
         this.stateDiff = stateDiff;
         this.planHash = planHash;
+        this.scheduled = scheduled;
         this.additionalProperties = additionalProperties;
     }
 
@@ -170,6 +174,14 @@ public final class AmendmentPlan {
         return planHash;
     }
 
+    /**
+     * @return True when <code>effectiveDate</code> is a later day: the amendment is scheduled, and nothing it changes governs before that date.
+     */
+    @JsonProperty("scheduled")
+    public Optional<Boolean> getScheduled() {
+        return scheduled;
+    }
+
     @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = NullableNonemptyFilter.class)
     @JsonProperty("moneyEffects")
     private Optional<List<AmendmentPlanMoneyEffect>> _getMoneyEffects() {
@@ -222,7 +234,8 @@ public final class AmendmentPlan {
                 && usageEffects.equals(other.usageEffects)
                 && treatmentsResolved.equals(other.treatmentsResolved)
                 && stateDiff.equals(other.stateDiff)
-                && planHash.equals(other.planHash);
+                && planHash.equals(other.planHash)
+                && scheduled.equals(other.scheduled);
     }
 
     @java.lang.Override
@@ -238,7 +251,8 @@ public final class AmendmentPlan {
                 this.usageEffects,
                 this.treatmentsResolved,
                 this.stateDiff,
-                this.planHash);
+                this.planHash,
+                this.scheduled);
     }
 
     @java.lang.Override
@@ -332,6 +346,13 @@ public final class AmendmentPlan {
         _FinalStage stateDiff(List<AmendmentPlanAttributeDiff> stateDiff);
 
         _FinalStage stateDiff(Nullable<List<AmendmentPlanAttributeDiff>> stateDiff);
+
+        /**
+         * <p>True when <code>effectiveDate</code> is a later day: the amendment is scheduled, and nothing it changes governs before that date.</p>
+         */
+        _FinalStage scheduled(Optional<Boolean> scheduled);
+
+        _FinalStage scheduled(Boolean scheduled);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -354,6 +375,8 @@ public final class AmendmentPlan {
         private PlannedOperations operations;
 
         private String planHash;
+
+        private Optional<Boolean> scheduled = Optional.empty();
 
         private Optional<List<AmendmentPlanAttributeDiff>> stateDiff = Optional.empty();
 
@@ -383,6 +406,7 @@ public final class AmendmentPlan {
             treatmentsResolved(other.getTreatmentsResolved());
             stateDiff(other.getStateDiff());
             planHash(other.getPlanHash());
+            scheduled(other.getScheduled());
             return this;
         }
 
@@ -440,6 +464,26 @@ public final class AmendmentPlan {
         @JsonSetter("planHash")
         public _FinalStage planHash(@NotNull String planHash) {
             this.planHash = Objects.requireNonNull(planHash, "planHash must not be null");
+            return this;
+        }
+
+        /**
+         * <p>True when <code>effectiveDate</code> is a later day: the amendment is scheduled, and nothing it changes governs before that date.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage scheduled(Boolean scheduled) {
+            this.scheduled = Optional.ofNullable(scheduled);
+            return this;
+        }
+
+        /**
+         * <p>True when <code>effectiveDate</code> is a later day: the amendment is scheduled, and nothing it changes governs before that date.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "scheduled", nulls = Nulls.SKIP)
+        public _FinalStage scheduled(Optional<Boolean> scheduled) {
+            this.scheduled = scheduled;
             return this;
         }
 
@@ -637,6 +681,7 @@ public final class AmendmentPlan {
                     treatmentsResolved,
                     stateDiff,
                     planHash,
+                    scheduled,
                     additionalProperties);
         }
     }

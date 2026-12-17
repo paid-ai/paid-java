@@ -66,6 +66,9 @@ public final class ProductAttributeUpsert {
         return name;
     }
 
+    /**
+     * @return Whether the attribute can be sold. A new attribute is active unless this is false. Set false to stop selling an attribute: orders that already have it keep it, but new orders, checkouts and plan links refuse it with CATALOG_ATTRIBUTE_INACTIVE.
+     */
     @JsonProperty("active")
     public Optional<Boolean> getActive() {
         return active;
@@ -147,6 +150,9 @@ public final class ProductAttributeUpsert {
 
         _FinalStage productAttributeId(String productAttributeId);
 
+        /**
+         * <p>Whether the attribute can be sold. A new attribute is active unless this is false. Set false to stop selling an attribute: orders that already have it keep it, but new orders, checkouts and plan links refuse it with CATALOG_ATTRIBUTE_INACTIVE.</p>
+         */
         _FinalStage active(Optional<Boolean> active);
 
         _FinalStage active(Boolean active);
@@ -244,12 +250,19 @@ public final class ProductAttributeUpsert {
             return this;
         }
 
+        /**
+         * <p>Whether the attribute can be sold. A new attribute is active unless this is false. Set false to stop selling an attribute: orders that already have it keep it, but new orders, checkouts and plan links refuse it with CATALOG_ATTRIBUTE_INACTIVE.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
         @java.lang.Override
         public _FinalStage active(Boolean active) {
             this.active = Optional.ofNullable(active);
             return this;
         }
 
+        /**
+         * <p>Whether the attribute can be sold. A new attribute is active unless this is false. Set false to stop selling an attribute: orders that already have it keep it, but new orders, checkouts and plan links refuse it with CATALOG_ATTRIBUTE_INACTIVE.</p>
+         */
         @java.lang.Override
         @JsonSetter(value = "active", nulls = Nulls.SKIP)
         public _FinalStage active(Optional<Boolean> active) {

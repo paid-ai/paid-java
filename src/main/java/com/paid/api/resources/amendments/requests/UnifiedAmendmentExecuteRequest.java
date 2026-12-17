@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.paid.api.core.ObjectMappers;
 import com.paid.api.resources.amendments.types.UnifiedAmendmentExecuteRequestDefaultTreatment;
 import com.paid.api.types.UnifiedAmendmentIntent;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,6 +31,8 @@ public final class UnifiedAmendmentExecuteRequest {
 
     private final Optional<UnifiedAmendmentExecuteRequestDefaultTreatment> defaultTreatment;
 
+    private final Optional<OffsetDateTime> effectiveDate;
+
     private final Optional<String> planHash;
 
     private final Map<String, Object> additionalProperties;
@@ -38,11 +41,13 @@ public final class UnifiedAmendmentExecuteRequest {
             int orderVersion,
             List<UnifiedAmendmentIntent> intents,
             Optional<UnifiedAmendmentExecuteRequestDefaultTreatment> defaultTreatment,
+            Optional<OffsetDateTime> effectiveDate,
             Optional<String> planHash,
             Map<String, Object> additionalProperties) {
         this.orderVersion = orderVersion;
         this.intents = intents;
         this.defaultTreatment = defaultTreatment;
+        this.effectiveDate = effectiveDate;
         this.planHash = planHash;
         this.additionalProperties = additionalProperties;
     }
@@ -72,6 +77,14 @@ public final class UnifiedAmendmentExecuteRequest {
     }
 
     /**
+     * @return When the amendment takes effect, read as a UTC day. Omitted or today: now. A later day up to the order end schedules it for that day's UTC midnight (early access). An earlier day returns 400 <code>EFFECTIVE_DATE_IN_PAST</code>, and a day that has already begun in the organisation's billing timezone 400 <code>EFFECTIVE_DATE_ALREADY_STARTED</code>.
+     */
+    @JsonProperty("effectiveDate")
+    public Optional<OffsetDateTime> getEffectiveDate() {
+        return effectiveDate;
+    }
+
+    /**
      * @return From preview. When set, execute recomputes the plan and returns 409 <code>PLAN_CONFLICT</code> if billing state has drifted. Omit only for one-shot execute.
      */
     @JsonProperty("planHash")
@@ -94,12 +107,13 @@ public final class UnifiedAmendmentExecuteRequest {
         return orderVersion == other.orderVersion
                 && intents.equals(other.intents)
                 && defaultTreatment.equals(other.defaultTreatment)
+                && effectiveDate.equals(other.effectiveDate)
                 && planHash.equals(other.planHash);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.orderVersion, this.intents, this.defaultTreatment, this.planHash);
+        return Objects.hash(this.orderVersion, this.intents, this.defaultTreatment, this.effectiveDate, this.planHash);
     }
 
     @java.lang.Override
@@ -140,6 +154,13 @@ public final class UnifiedAmendmentExecuteRequest {
         _FinalStage defaultTreatment(UnifiedAmendmentExecuteRequestDefaultTreatment defaultTreatment);
 
         /**
+         * <p>When the amendment takes effect, read as a UTC day. Omitted or today: now. A later day up to the order end schedules it for that day's UTC midnight (early access). An earlier day returns 400 <code>EFFECTIVE_DATE_IN_PAST</code>, and a day that has already begun in the organisation's billing timezone 400 <code>EFFECTIVE_DATE_ALREADY_STARTED</code>.</p>
+         */
+        _FinalStage effectiveDate(Optional<OffsetDateTime> effectiveDate);
+
+        _FinalStage effectiveDate(OffsetDateTime effectiveDate);
+
+        /**
          * <p>From preview. When set, execute recomputes the plan and returns 409 <code>PLAN_CONFLICT</code> if billing state has drifted. Omit only for one-shot execute.</p>
          */
         _FinalStage planHash(Optional<String> planHash);
@@ -152,6 +173,8 @@ public final class UnifiedAmendmentExecuteRequest {
         private int orderVersion;
 
         private Optional<String> planHash = Optional.empty();
+
+        private Optional<OffsetDateTime> effectiveDate = Optional.empty();
 
         private Optional<UnifiedAmendmentExecuteRequestDefaultTreatment> defaultTreatment = Optional.empty();
 
@@ -167,6 +190,7 @@ public final class UnifiedAmendmentExecuteRequest {
             orderVersion(other.getOrderVersion());
             intents(other.getIntents());
             defaultTreatment(other.getDefaultTreatment());
+            effectiveDate(other.getEffectiveDate());
             planHash(other.getPlanHash());
             return this;
         }
@@ -200,6 +224,26 @@ public final class UnifiedAmendmentExecuteRequest {
         @JsonSetter(value = "planHash", nulls = Nulls.SKIP)
         public _FinalStage planHash(Optional<String> planHash) {
             this.planHash = planHash;
+            return this;
+        }
+
+        /**
+         * <p>When the amendment takes effect, read as a UTC day. Omitted or today: now. A later day up to the order end schedules it for that day's UTC midnight (early access). An earlier day returns 400 <code>EFFECTIVE_DATE_IN_PAST</code>, and a day that has already begun in the organisation's billing timezone 400 <code>EFFECTIVE_DATE_ALREADY_STARTED</code>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage effectiveDate(OffsetDateTime effectiveDate) {
+            this.effectiveDate = Optional.ofNullable(effectiveDate);
+            return this;
+        }
+
+        /**
+         * <p>When the amendment takes effect, read as a UTC day. Omitted or today: now. A later day up to the order end schedules it for that day's UTC midnight (early access). An earlier day returns 400 <code>EFFECTIVE_DATE_IN_PAST</code>, and a day that has already begun in the organisation's billing timezone 400 <code>EFFECTIVE_DATE_ALREADY_STARTED</code>.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "effectiveDate", nulls = Nulls.SKIP)
+        public _FinalStage effectiveDate(Optional<OffsetDateTime> effectiveDate) {
+            this.effectiveDate = effectiveDate;
             return this;
         }
 
@@ -257,7 +301,7 @@ public final class UnifiedAmendmentExecuteRequest {
         @java.lang.Override
         public UnifiedAmendmentExecuteRequest build() {
             return new UnifiedAmendmentExecuteRequest(
-                    orderVersion, intents, defaultTreatment, planHash, additionalProperties);
+                    orderVersion, intents, defaultTreatment, effectiveDate, planHash, additionalProperties);
         }
     }
 }
