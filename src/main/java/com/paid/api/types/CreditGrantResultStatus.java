@@ -6,7 +6,9 @@ package com.paid.api.types;
 import com.fasterxml.jackson.annotation.JsonValue;
 
 public enum CreditGrantResultStatus {
-    ACTIVE("active");
+    ACTIVE("active"),
+
+    SCHEDULED("scheduled");
 
     private final String value;
 

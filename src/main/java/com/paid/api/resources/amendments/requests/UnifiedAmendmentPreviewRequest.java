@@ -14,6 +14,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.paid.api.core.ObjectMappers;
 import com.paid.api.resources.amendments.types.UnifiedAmendmentPreviewRequestDefaultTreatment;
 import com.paid.api.types.UnifiedAmendmentIntent;
+import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,16 +31,20 @@ public final class UnifiedAmendmentPreviewRequest {
 
     private final Optional<UnifiedAmendmentPreviewRequestDefaultTreatment> defaultTreatment;
 
+    private final Optional<OffsetDateTime> effectiveDate;
+
     private final Map<String, Object> additionalProperties;
 
     private UnifiedAmendmentPreviewRequest(
             int orderVersion,
             List<UnifiedAmendmentIntent> intents,
             Optional<UnifiedAmendmentPreviewRequestDefaultTreatment> defaultTreatment,
+            Optional<OffsetDateTime> effectiveDate,
             Map<String, Object> additionalProperties) {
         this.orderVersion = orderVersion;
         this.intents = intents;
         this.defaultTreatment = defaultTreatment;
+        this.effectiveDate = effectiveDate;
         this.additionalProperties = additionalProperties;
     }
 
@@ -67,6 +72,14 @@ public final class UnifiedAmendmentPreviewRequest {
         return defaultTreatment;
     }
 
+    /**
+     * @return When the amendment takes effect, read as a UTC day. Omitted or today: now. A later day up to the order end schedules it for that day's UTC midnight (early access). An earlier day returns 400 <code>EFFECTIVE_DATE_IN_PAST</code>, and a day that has already begun in the organisation's billing timezone 400 <code>EFFECTIVE_DATE_ALREADY_STARTED</code>.
+     */
+    @JsonProperty("effectiveDate")
+    public Optional<OffsetDateTime> getEffectiveDate() {
+        return effectiveDate;
+    }
+
     @java.lang.Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -81,12 +94,13 @@ public final class UnifiedAmendmentPreviewRequest {
     private boolean equalTo(UnifiedAmendmentPreviewRequest other) {
         return orderVersion == other.orderVersion
                 && intents.equals(other.intents)
-                && defaultTreatment.equals(other.defaultTreatment);
+                && defaultTreatment.equals(other.defaultTreatment)
+                && effectiveDate.equals(other.effectiveDate);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.orderVersion, this.intents, this.defaultTreatment);
+        return Objects.hash(this.orderVersion, this.intents, this.defaultTreatment, this.effectiveDate);
     }
 
     @java.lang.Override
@@ -125,11 +139,20 @@ public final class UnifiedAmendmentPreviewRequest {
         _FinalStage defaultTreatment(Optional<UnifiedAmendmentPreviewRequestDefaultTreatment> defaultTreatment);
 
         _FinalStage defaultTreatment(UnifiedAmendmentPreviewRequestDefaultTreatment defaultTreatment);
+
+        /**
+         * <p>When the amendment takes effect, read as a UTC day. Omitted or today: now. A later day up to the order end schedules it for that day's UTC midnight (early access). An earlier day returns 400 <code>EFFECTIVE_DATE_IN_PAST</code>, and a day that has already begun in the organisation's billing timezone 400 <code>EFFECTIVE_DATE_ALREADY_STARTED</code>.</p>
+         */
+        _FinalStage effectiveDate(Optional<OffsetDateTime> effectiveDate);
+
+        _FinalStage effectiveDate(OffsetDateTime effectiveDate);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public static final class Builder implements OrderVersionStage, _FinalStage {
         private int orderVersion;
+
+        private Optional<OffsetDateTime> effectiveDate = Optional.empty();
 
         private Optional<UnifiedAmendmentPreviewRequestDefaultTreatment> defaultTreatment = Optional.empty();
 
@@ -145,6 +168,7 @@ public final class UnifiedAmendmentPreviewRequest {
             orderVersion(other.getOrderVersion());
             intents(other.getIntents());
             defaultTreatment(other.getDefaultTreatment());
+            effectiveDate(other.getEffectiveDate());
             return this;
         }
 
@@ -157,6 +181,26 @@ public final class UnifiedAmendmentPreviewRequest {
         @JsonSetter("orderVersion")
         public _FinalStage orderVersion(int orderVersion) {
             this.orderVersion = orderVersion;
+            return this;
+        }
+
+        /**
+         * <p>When the amendment takes effect, read as a UTC day. Omitted or today: now. A later day up to the order end schedules it for that day's UTC midnight (early access). An earlier day returns 400 <code>EFFECTIVE_DATE_IN_PAST</code>, and a day that has already begun in the organisation's billing timezone 400 <code>EFFECTIVE_DATE_ALREADY_STARTED</code>.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage effectiveDate(OffsetDateTime effectiveDate) {
+            this.effectiveDate = Optional.ofNullable(effectiveDate);
+            return this;
+        }
+
+        /**
+         * <p>When the amendment takes effect, read as a UTC day. Omitted or today: now. A later day up to the order end schedules it for that day's UTC midnight (early access). An earlier day returns 400 <code>EFFECTIVE_DATE_IN_PAST</code>, and a day that has already begun in the organisation's billing timezone 400 <code>EFFECTIVE_DATE_ALREADY_STARTED</code>.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "effectiveDate", nulls = Nulls.SKIP)
+        public _FinalStage effectiveDate(Optional<OffsetDateTime> effectiveDate) {
+            this.effectiveDate = effectiveDate;
             return this;
         }
 
@@ -213,7 +257,8 @@ public final class UnifiedAmendmentPreviewRequest {
 
         @java.lang.Override
         public UnifiedAmendmentPreviewRequest build() {
-            return new UnifiedAmendmentPreviewRequest(orderVersion, intents, defaultTreatment, additionalProperties);
+            return new UnifiedAmendmentPreviewRequest(
+                    orderVersion, intents, defaultTreatment, effectiveDate, additionalProperties);
         }
     }
 }

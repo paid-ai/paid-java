@@ -242,21 +242,21 @@ public class CustomersClient {
     }
 
     /**
-     * Delete a customer by Paid display ID. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>DELETE /api/v2/customers/external/{externalId}</code>. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked.
+     * Delete a customer by Paid display ID. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>DELETE /api/v2/customers/external/{externalId}</code>. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked. While the organization's billing rules are being switched, the request returns 409 <code>BILLING_RULES_UPDATING</code>; retry it later.
      */
     public EmptyResponse deleteCustomerById(String id) {
         return this.rawClient.deleteCustomerById(id).body();
     }
 
     /**
-     * Delete a customer by Paid display ID. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>DELETE /api/v2/customers/external/{externalId}</code>. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked.
+     * Delete a customer by Paid display ID. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>DELETE /api/v2/customers/external/{externalId}</code>. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked. While the organization's billing rules are being switched, the request returns 409 <code>BILLING_RULES_UPDATING</code>; retry it later.
      */
     public EmptyResponse deleteCustomerById(String id, DeleteCustomerByIdRequest request) {
         return this.rawClient.deleteCustomerById(id, request).body();
     }
 
     /**
-     * Delete a customer by Paid display ID. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>DELETE /api/v2/customers/external/{externalId}</code>. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked.
+     * Delete a customer by Paid display ID. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>DELETE /api/v2/customers/external/{externalId}</code>. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked. While the organization's billing rules are being switched, the request returns 409 <code>BILLING_RULES_UPDATING</code>; retry it later.
      */
     public EmptyResponse deleteCustomerById(
             String id, DeleteCustomerByIdRequest request, RequestOptions requestOptions) {
@@ -404,21 +404,21 @@ public class CustomersClient {
     }
 
     /**
-     * Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked.
+     * Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked. While the organization's billing rules are being switched, the request returns 409 <code>BILLING_RULES_UPDATING</code>; retry it later.
      */
     public EmptyResponse deleteCustomerByExternalId(String externalId) {
         return this.rawClient.deleteCustomerByExternalId(externalId).body();
     }
 
     /**
-     * Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked.
+     * Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked. While the organization's billing rules are being switched, the request returns 409 <code>BILLING_RULES_UPDATING</code>; retry it later.
      */
     public EmptyResponse deleteCustomerByExternalId(String externalId, DeleteCustomerByExternalIdRequest request) {
         return this.rawClient.deleteCustomerByExternalId(externalId, request).body();
     }
 
     /**
-     * Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked.
+     * Delete a customer by external ID. A customer that still has orders, invoices, payments, contacts, child customers or other linked records is not deleted: the request returns 409 <code>CUSTOMER_HAS_ASSOCIATIONS</code> and <code>details</code> lists what is linked. While the organization's billing rules are being switched, the request returns 409 <code>BILLING_RULES_UPDATING</code>; retry it later.
      */
     public EmptyResponse deleteCustomerByExternalId(
             String externalId, DeleteCustomerByExternalIdRequest request, RequestOptions requestOptions) {
@@ -476,14 +476,14 @@ public class CustomersClient {
     }
 
     /**
-     * Immediately grant credits to a customer using an active credit currency key.
+     * Grant credits to a customer using an active credit currency key. Credits are spendable immediately unless <code>startsAt</code> is in the future.
      */
     public GrantCustomerCreditsResponse grantCustomerCredits(String id, GrantCustomerCreditsRequest request) {
         return this.rawClient.grantCustomerCredits(id, request).body();
     }
 
     /**
-     * Immediately grant credits to a customer using an active credit currency key.
+     * Grant credits to a customer using an active credit currency key. Credits are spendable immediately unless <code>startsAt</code> is in the future.
      */
     public GrantCustomerCreditsResponse grantCustomerCredits(
             String id, GrantCustomerCreditsRequest request, RequestOptions requestOptions) {
@@ -518,14 +518,14 @@ public class CustomersClient {
     }
 
     /**
-     * List credit consumption that was recorded before a matching credit pool existed — for example usage that arrived before an invoice was paid or before a new period's credits were granted. Entries leave this list once they are applied to a pool or settled. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>/api/v2/customers/external/{externalId}/credits/pending-consumption</code>.
+     * Deprecated. This list is always empty. There is no replacement, and the route will be removed after notice. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>/api/v2/customers/external/{externalId}/credits/pending-consumption</code>.
      */
     public PendingCreditConsumptionListResponse listCustomerPendingCreditConsumption(String id) {
         return this.rawClient.listCustomerPendingCreditConsumption(id).body();
     }
 
     /**
-     * List credit consumption that was recorded before a matching credit pool existed — for example usage that arrived before an invoice was paid or before a new period's credits were granted. Entries leave this list once they are applied to a pool or settled. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>/api/v2/customers/external/{externalId}/credits/pending-consumption</code>.
+     * Deprecated. This list is always empty. There is no replacement, and the route will be removed after notice. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>/api/v2/customers/external/{externalId}/credits/pending-consumption</code>.
      */
     public PendingCreditConsumptionListResponse listCustomerPendingCreditConsumption(
             String id, ListCustomerPendingCreditConsumptionRequest request) {
@@ -533,7 +533,7 @@ public class CustomersClient {
     }
 
     /**
-     * List credit consumption that was recorded before a matching credit pool existed — for example usage that arrived before an invoice was paid or before a new period's credits were granted. Entries leave this list once they are applied to a pool or settled. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>/api/v2/customers/external/{externalId}/credits/pending-consumption</code>.
+     * Deprecated. This list is always empty. There is no replacement, and the route will be removed after notice. Use the value returned as <code>customer.id</code>, for example <code>cus_abc123</code>. If you have your own customer ID, use <code>/api/v2/customers/external/{externalId}/credits/pending-consumption</code>.
      */
     public PendingCreditConsumptionListResponse listCustomerPendingCreditConsumption(
             String id, ListCustomerPendingCreditConsumptionRequest request, RequestOptions requestOptions) {
@@ -543,7 +543,7 @@ public class CustomersClient {
     }
 
     /**
-     * List credit consumption recorded before a matching credit pool existed, for a customer looked up by external ID.
+     * Deprecated. This list is always empty. There is no replacement, and the route will be removed after notice. Looks up the customer by your own external ID.
      */
     public PendingCreditConsumptionListResponse listCustomerPendingCreditConsumptionByExternalId(String externalId) {
         return this.rawClient
@@ -552,7 +552,7 @@ public class CustomersClient {
     }
 
     /**
-     * List credit consumption recorded before a matching credit pool existed, for a customer looked up by external ID.
+     * Deprecated. This list is always empty. There is no replacement, and the route will be removed after notice. Looks up the customer by your own external ID.
      */
     public PendingCreditConsumptionListResponse listCustomerPendingCreditConsumptionByExternalId(
             String externalId, ListCustomerPendingCreditConsumptionByExternalIdRequest request) {
@@ -562,7 +562,7 @@ public class CustomersClient {
     }
 
     /**
-     * List credit consumption recorded before a matching credit pool existed, for a customer looked up by external ID.
+     * Deprecated. This list is always empty. There is no replacement, and the route will be removed after notice. Looks up the customer by your own external ID.
      */
     public PendingCreditConsumptionListResponse listCustomerPendingCreditConsumptionByExternalId(
             String externalId,
@@ -574,7 +574,7 @@ public class CustomersClient {
     }
 
     /**
-     * Immediately grant credits to a customer looked up by external ID using an active credit currency key.
+     * Grant credits to a customer looked up by external ID using an active credit currency key. Credits are spendable immediately unless <code>startsAt</code> is in the future.
      */
     public GrantCustomerCreditsResponse grantCustomerCreditsByExternalId(
             String externalId, GrantCustomerCreditsByExternalIdRequest request) {
@@ -584,7 +584,7 @@ public class CustomersClient {
     }
 
     /**
-     * Immediately grant credits to a customer looked up by external ID using an active credit currency key.
+     * Grant credits to a customer looked up by external ID using an active credit currency key. Credits are spendable immediately unless <code>startsAt</code> is in the future.
      */
     public GrantCustomerCreditsResponse grantCustomerCreditsByExternalId(
             String externalId, GrantCustomerCreditsByExternalIdRequest request, RequestOptions requestOptions) {
@@ -626,14 +626,14 @@ public class CustomersClient {
     }
 
     /**
-     * Returns the virtual bank account (Stripe funding instructions) a customer can pay by bank transfer into, by Paid display ID.
+     * Returns the virtual bank account (Stripe funding instructions) a customer can pay by bank transfer into, by Paid display ID. Needs virtual bank accounts enabled for your organization (<code>403 FEATURE_NOT_ENABLED</code> otherwise).
      */
     public CustomerFundingInstructions getCustomerFundingInstructions(String id) {
         return this.rawClient.getCustomerFundingInstructions(id).body();
     }
 
     /**
-     * Returns the virtual bank account (Stripe funding instructions) a customer can pay by bank transfer into, by Paid display ID.
+     * Returns the virtual bank account (Stripe funding instructions) a customer can pay by bank transfer into, by Paid display ID. Needs virtual bank accounts enabled for your organization (<code>403 FEATURE_NOT_ENABLED</code> otherwise).
      */
     public CustomerFundingInstructions getCustomerFundingInstructions(
             String id, GetCustomerFundingInstructionsRequest request) {
@@ -641,7 +641,7 @@ public class CustomersClient {
     }
 
     /**
-     * Returns the virtual bank account (Stripe funding instructions) a customer can pay by bank transfer into, by Paid display ID.
+     * Returns the virtual bank account (Stripe funding instructions) a customer can pay by bank transfer into, by Paid display ID. Needs virtual bank accounts enabled for your organization (<code>403 FEATURE_NOT_ENABLED</code> otherwise).
      */
     public CustomerFundingInstructions getCustomerFundingInstructions(
             String id, GetCustomerFundingInstructionsRequest request, RequestOptions requestOptions) {
@@ -651,7 +651,7 @@ public class CustomersClient {
     }
 
     /**
-     * Creates a dedicated virtual bank account for the customer to pay invoices by bank transfer, by Paid display ID. Returns the existing account if one already exists for the currency. Requires a live-mode organization with Stripe connected and Bank Transfers enabled on the Stripe account.
+     * Creates a dedicated virtual bank account for the customer to pay invoices by bank transfer, by Paid display ID. Returns the existing account if one already exists for the currency. Requires a live-mode organization with Stripe connected and Bank Transfers enabled on the Stripe account. Needs virtual bank accounts enabled for your organization (<code>403 FEATURE_NOT_ENABLED</code> otherwise).
      */
     public CustomerFundingInstructions createCustomerFundingInstructions(
             String id, CreateCustomerFundingInstructionsRequest request) {
@@ -659,7 +659,7 @@ public class CustomersClient {
     }
 
     /**
-     * Creates a dedicated virtual bank account for the customer to pay invoices by bank transfer, by Paid display ID. Returns the existing account if one already exists for the currency. Requires a live-mode organization with Stripe connected and Bank Transfers enabled on the Stripe account.
+     * Creates a dedicated virtual bank account for the customer to pay invoices by bank transfer, by Paid display ID. Returns the existing account if one already exists for the currency. Requires a live-mode organization with Stripe connected and Bank Transfers enabled on the Stripe account. Needs virtual bank accounts enabled for your organization (<code>403 FEATURE_NOT_ENABLED</code> otherwise).
      */
     public CustomerFundingInstructions createCustomerFundingInstructions(
             String id, CreateCustomerFundingInstructionsRequest request, RequestOptions requestOptions) {
@@ -669,7 +669,7 @@ public class CustomersClient {
     }
 
     /**
-     * Returns the virtual bank account (Stripe funding instructions) a customer can pay by bank transfer into, by your external ID.
+     * Returns the virtual bank account (Stripe funding instructions) a customer can pay by bank transfer into, by your external ID. Needs virtual bank accounts enabled for your organization (<code>403 FEATURE_NOT_ENABLED</code> otherwise).
      */
     public CustomerFundingInstructions getCustomerFundingInstructionsByExternalId(String externalId) {
         return this.rawClient
@@ -678,7 +678,7 @@ public class CustomersClient {
     }
 
     /**
-     * Returns the virtual bank account (Stripe funding instructions) a customer can pay by bank transfer into, by your external ID.
+     * Returns the virtual bank account (Stripe funding instructions) a customer can pay by bank transfer into, by your external ID. Needs virtual bank accounts enabled for your organization (<code>403 FEATURE_NOT_ENABLED</code> otherwise).
      */
     public CustomerFundingInstructions getCustomerFundingInstructionsByExternalId(
             String externalId, GetCustomerFundingInstructionsByExternalIdRequest request) {
@@ -688,7 +688,7 @@ public class CustomersClient {
     }
 
     /**
-     * Returns the virtual bank account (Stripe funding instructions) a customer can pay by bank transfer into, by your external ID.
+     * Returns the virtual bank account (Stripe funding instructions) a customer can pay by bank transfer into, by your external ID. Needs virtual bank accounts enabled for your organization (<code>403 FEATURE_NOT_ENABLED</code> otherwise).
      */
     public CustomerFundingInstructions getCustomerFundingInstructionsByExternalId(
             String externalId,
@@ -700,7 +700,7 @@ public class CustomersClient {
     }
 
     /**
-     * Creates a dedicated virtual bank account for the customer to pay invoices by bank transfer, by your external ID. Returns the existing account if one already exists for the currency. Requires a live-mode organization with Stripe connected and Bank Transfers enabled on the Stripe account.
+     * Creates a dedicated virtual bank account for the customer to pay invoices by bank transfer, by your external ID. Returns the existing account if one already exists for the currency. Requires a live-mode organization with Stripe connected and Bank Transfers enabled on the Stripe account. Needs virtual bank accounts enabled for your organization (<code>403 FEATURE_NOT_ENABLED</code> otherwise).
      */
     public CustomerFundingInstructions createCustomerFundingInstructionsByExternalId(
             String externalId, CreateCustomerFundingInstructionsByExternalIdRequest request) {
@@ -710,7 +710,7 @@ public class CustomersClient {
     }
 
     /**
-     * Creates a dedicated virtual bank account for the customer to pay invoices by bank transfer, by your external ID. Returns the existing account if one already exists for the currency. Requires a live-mode organization with Stripe connected and Bank Transfers enabled on the Stripe account.
+     * Creates a dedicated virtual bank account for the customer to pay invoices by bank transfer, by your external ID. Returns the existing account if one already exists for the currency. Requires a live-mode organization with Stripe connected and Bank Transfers enabled on the Stripe account. Needs virtual bank accounts enabled for your organization (<code>403 FEATURE_NOT_ENABLED</code> otherwise).
      */
     public CustomerFundingInstructions createCustomerFundingInstructionsByExternalId(
             String externalId,

@@ -10,7 +10,9 @@ public enum AmendmentTreatmentSource {
 
     REQUEST_DEFAULT("requestDefault"),
 
-    DEFAULT("default");
+    DEFAULT("default"),
+
+    SCHEDULED_DEFAULT("scheduledDefault");
 
     private final String value;
 

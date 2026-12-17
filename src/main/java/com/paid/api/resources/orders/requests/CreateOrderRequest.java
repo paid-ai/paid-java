@@ -62,6 +62,10 @@ public final class CreateOrderRequest {
 
     private final Optional<Boolean> autoSendPaymentEmails;
 
+    private final Optional<Boolean> showBankDetails;
+
+    private final Optional<Boolean> showVirtualBankAccount;
+
     private final Optional<List<CreateOrderLineRequest>> lines;
 
     private final Optional<OrderBillingFrequencyOverride> billingFrequencyOverride;
@@ -87,6 +91,8 @@ public final class CreateOrderRequest {
             Optional<Boolean> autoPostInvoices,
             Optional<Boolean> autoSendBillingEmails,
             Optional<Boolean> autoSendPaymentEmails,
+            Optional<Boolean> showBankDetails,
+            Optional<Boolean> showVirtualBankAccount,
             Optional<List<CreateOrderLineRequest>> lines,
             Optional<OrderBillingFrequencyOverride> billingFrequencyOverride,
             Optional<String> purchaseOrderReference,
@@ -107,6 +113,8 @@ public final class CreateOrderRequest {
         this.autoPostInvoices = autoPostInvoices;
         this.autoSendBillingEmails = autoSendBillingEmails;
         this.autoSendPaymentEmails = autoSendPaymentEmails;
+        this.showBankDetails = showBankDetails;
+        this.showVirtualBankAccount = showVirtualBankAccount;
         this.lines = lines;
         this.billingFrequencyOverride = billingFrequencyOverride;
         this.purchaseOrderReference = purchaseOrderReference;
@@ -196,6 +204,22 @@ public final class CreateOrderRequest {
         return autoSendPaymentEmails;
     }
 
+    /**
+     * @return Whether the order's invoices include your account's payment instructions. Omitted, the order takes your account's default setting. The customer's virtual bank account is set separately, by showVirtualBankAccount.
+     */
+    @JsonProperty("showBankDetails")
+    public Optional<Boolean> getShowBankDetails() {
+        return showBankDetails;
+    }
+
+    /**
+     * @return Whether the order's invoices include the customer's virtual bank account, when they have one in the invoice's currency. Omitted, the order takes your account's default setting. Needs virtual bank accounts enabled for your organization (<code>403 FEATURE_NOT_ENABLED</code> otherwise).
+     */
+    @JsonProperty("showVirtualBankAccount")
+    public Optional<Boolean> getShowVirtualBankAccount() {
+        return showVirtualBankAccount;
+    }
+
     @JsonProperty("lines")
     public Optional<List<CreateOrderLineRequest>> getLines() {
         return lines;
@@ -251,6 +275,8 @@ public final class CreateOrderRequest {
                 && autoPostInvoices.equals(other.autoPostInvoices)
                 && autoSendBillingEmails.equals(other.autoSendBillingEmails)
                 && autoSendPaymentEmails.equals(other.autoSendPaymentEmails)
+                && showBankDetails.equals(other.showBankDetails)
+                && showVirtualBankAccount.equals(other.showVirtualBankAccount)
                 && lines.equals(other.lines)
                 && billingFrequencyOverride.equals(other.billingFrequencyOverride)
                 && purchaseOrderReference.equals(other.purchaseOrderReference);
@@ -275,6 +301,8 @@ public final class CreateOrderRequest {
                 this.autoPostInvoices,
                 this.autoSendBillingEmails,
                 this.autoSendPaymentEmails,
+                this.showBankDetails,
+                this.showVirtualBankAccount,
                 this.lines,
                 this.billingFrequencyOverride,
                 this.purchaseOrderReference);
@@ -361,6 +389,20 @@ public final class CreateOrderRequest {
 
         _FinalStage autoSendPaymentEmails(Boolean autoSendPaymentEmails);
 
+        /**
+         * <p>Whether the order's invoices include your account's payment instructions. Omitted, the order takes your account's default setting. The customer's virtual bank account is set separately, by showVirtualBankAccount.</p>
+         */
+        _FinalStage showBankDetails(Optional<Boolean> showBankDetails);
+
+        _FinalStage showBankDetails(Boolean showBankDetails);
+
+        /**
+         * <p>Whether the order's invoices include the customer's virtual bank account, when they have one in the invoice's currency. Omitted, the order takes your account's default setting. Needs virtual bank accounts enabled for your organization (<code>403 FEATURE_NOT_ENABLED</code> otherwise).</p>
+         */
+        _FinalStage showVirtualBankAccount(Optional<Boolean> showVirtualBankAccount);
+
+        _FinalStage showVirtualBankAccount(Boolean showVirtualBankAccount);
+
         _FinalStage lines(Optional<List<CreateOrderLineRequest>> lines);
 
         _FinalStage lines(List<CreateOrderLineRequest> lines);
@@ -388,6 +430,10 @@ public final class CreateOrderRequest {
         private Optional<OrderBillingFrequencyOverride> billingFrequencyOverride = Optional.empty();
 
         private Optional<List<CreateOrderLineRequest>> lines = Optional.empty();
+
+        private Optional<Boolean> showVirtualBankAccount = Optional.empty();
+
+        private Optional<Boolean> showBankDetails = Optional.empty();
 
         private Optional<Boolean> autoSendPaymentEmails = Optional.empty();
 
@@ -442,6 +488,8 @@ public final class CreateOrderRequest {
             autoPostInvoices(other.getAutoPostInvoices());
             autoSendBillingEmails(other.getAutoSendBillingEmails());
             autoSendPaymentEmails(other.getAutoSendPaymentEmails());
+            showBankDetails(other.getShowBankDetails());
+            showVirtualBankAccount(other.getShowVirtualBankAccount());
             lines(other.getLines());
             billingFrequencyOverride(other.getBillingFrequencyOverride());
             purchaseOrderReference(other.getPurchaseOrderReference());
@@ -514,6 +562,46 @@ public final class CreateOrderRequest {
         @JsonSetter(value = "lines", nulls = Nulls.SKIP)
         public _FinalStage lines(Optional<List<CreateOrderLineRequest>> lines) {
             this.lines = lines;
+            return this;
+        }
+
+        /**
+         * <p>Whether the order's invoices include the customer's virtual bank account, when they have one in the invoice's currency. Omitted, the order takes your account's default setting. Needs virtual bank accounts enabled for your organization (<code>403 FEATURE_NOT_ENABLED</code> otherwise).</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage showVirtualBankAccount(Boolean showVirtualBankAccount) {
+            this.showVirtualBankAccount = Optional.ofNullable(showVirtualBankAccount);
+            return this;
+        }
+
+        /**
+         * <p>Whether the order's invoices include the customer's virtual bank account, when they have one in the invoice's currency. Omitted, the order takes your account's default setting. Needs virtual bank accounts enabled for your organization (<code>403 FEATURE_NOT_ENABLED</code> otherwise).</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "showVirtualBankAccount", nulls = Nulls.SKIP)
+        public _FinalStage showVirtualBankAccount(Optional<Boolean> showVirtualBankAccount) {
+            this.showVirtualBankAccount = showVirtualBankAccount;
+            return this;
+        }
+
+        /**
+         * <p>Whether the order's invoices include your account's payment instructions. Omitted, the order takes your account's default setting. The customer's virtual bank account is set separately, by showVirtualBankAccount.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage showBankDetails(Boolean showBankDetails) {
+            this.showBankDetails = Optional.ofNullable(showBankDetails);
+            return this;
+        }
+
+        /**
+         * <p>Whether the order's invoices include your account's payment instructions. Omitted, the order takes your account's default setting. The customer's virtual bank account is set separately, by showVirtualBankAccount.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "showBankDetails", nulls = Nulls.SKIP)
+        public _FinalStage showBankDetails(Optional<Boolean> showBankDetails) {
+            this.showBankDetails = showBankDetails;
             return this;
         }
 
@@ -738,6 +826,8 @@ public final class CreateOrderRequest {
                     autoPostInvoices,
                     autoSendBillingEmails,
                     autoSendPaymentEmails,
+                    showBankDetails,
+                    showVirtualBankAccount,
                     lines,
                     billingFrequencyOverride,
                     purchaseOrderReference,

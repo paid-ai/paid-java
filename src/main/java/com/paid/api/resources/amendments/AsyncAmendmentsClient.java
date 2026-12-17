@@ -5,11 +5,15 @@ package com.paid.api.resources.amendments;
 
 import com.paid.api.core.ClientOptions;
 import com.paid.api.core.RequestOptions;
+import com.paid.api.resources.amendments.requests.CancelScheduledAmendmentRequest;
 import com.paid.api.resources.amendments.requests.GetOrderAmendmentOptionsRequest;
+import com.paid.api.resources.amendments.requests.ListScheduledOrderAmendmentsRequest;
 import com.paid.api.resources.amendments.requests.UnifiedAmendmentExecuteRequest;
 import com.paid.api.resources.amendments.requests.UnifiedAmendmentPreviewRequest;
 import com.paid.api.types.AmendmentOptions;
 import com.paid.api.types.AmendmentPlan;
+import com.paid.api.types.CancelScheduledAmendmentResponse;
+import com.paid.api.types.ScheduledAmendmentList;
 import com.paid.api.types.UnifiedAmendmentResponse;
 import java.util.concurrent.CompletableFuture;
 
@@ -31,14 +35,14 @@ public class AsyncAmendmentsClient {
     }
 
     /**
-     * Returns which amendments the order admits right now: per-attribute intents and treatment axes with choosable options, defaults, and unavailability reasons, plus the order version, currency, and effective date an amendment request needs.
+     * Returns which amendments the order admits right now, or for an amendment dated <code>effectiveDate</code>: per-attribute intents and treatment axes with choosable options, defaults, and unavailability reasons, plus the order version, currency, and effective date an amendment request needs.
      */
     public CompletableFuture<AmendmentOptions> getOrderAmendmentOptions(String orderId) {
         return this.rawClient.getOrderAmendmentOptions(orderId).thenApply(response -> response.body());
     }
 
     /**
-     * Returns which amendments the order admits right now: per-attribute intents and treatment axes with choosable options, defaults, and unavailability reasons, plus the order version, currency, and effective date an amendment request needs.
+     * Returns which amendments the order admits right now, or for an amendment dated <code>effectiveDate</code>: per-attribute intents and treatment axes with choosable options, defaults, and unavailability reasons, plus the order version, currency, and effective date an amendment request needs.
      */
     public CompletableFuture<AmendmentOptions> getOrderAmendmentOptions(
             String orderId, GetOrderAmendmentOptionsRequest request) {
@@ -46,7 +50,7 @@ public class AsyncAmendmentsClient {
     }
 
     /**
-     * Returns which amendments the order admits right now: per-attribute intents and treatment axes with choosable options, defaults, and unavailability reasons, plus the order version, currency, and effective date an amendment request needs.
+     * Returns which amendments the order admits right now, or for an amendment dated <code>effectiveDate</code>: per-attribute intents and treatment axes with choosable options, defaults, and unavailability reasons, plus the order version, currency, and effective date an amendment request needs.
      */
     public CompletableFuture<AmendmentOptions> getOrderAmendmentOptions(
             String orderId, GetOrderAmendmentOptionsRequest request, RequestOptions requestOptions) {
@@ -88,6 +92,54 @@ public class AsyncAmendmentsClient {
             String orderId, UnifiedAmendmentExecuteRequest request, RequestOptions requestOptions) {
         return this.rawClient
                 .executeOrderAmendment(orderId, request, requestOptions)
+                .thenApply(response -> response.body());
+    }
+
+    /**
+     * Every amendment executed with a later <code>effectiveDate</code>, latest effective date first, with its status: scheduled, inEffect or canceled.
+     */
+    public CompletableFuture<ScheduledAmendmentList> listScheduledOrderAmendments(String orderId) {
+        return this.rawClient.listScheduledOrderAmendments(orderId).thenApply(response -> response.body());
+    }
+
+    /**
+     * Every amendment executed with a later <code>effectiveDate</code>, latest effective date first, with its status: scheduled, inEffect or canceled.
+     */
+    public CompletableFuture<ScheduledAmendmentList> listScheduledOrderAmendments(
+            String orderId, ListScheduledOrderAmendmentsRequest request) {
+        return this.rawClient.listScheduledOrderAmendments(orderId, request).thenApply(response -> response.body());
+    }
+
+    /**
+     * Every amendment executed with a later <code>effectiveDate</code>, latest effective date first, with its status: scheduled, inEffect or canceled.
+     */
+    public CompletableFuture<ScheduledAmendmentList> listScheduledOrderAmendments(
+            String orderId, ListScheduledOrderAmendmentsRequest request, RequestOptions requestOptions) {
+        return this.rawClient
+                .listScheduledOrderAmendments(orderId, request, requestOptions)
+                .thenApply(response -> response.body());
+    }
+
+    /**
+     * Undoes a scheduled amendment before its effective date, restoring the order exactly as it was. Where scheduled amendments share lines, cancel the latest first (409 <code>CANCEL_NEWER_SCHEDULED_FIRST</code>). Returns 409 <code>AMENDMENT_ALREADY_IN_EFFECT</code> from its date, <code>AMENDMENT_ALREADY_BILLED</code> once what it set up has billed, and <code>CANCEL_WOULD_NOT_RESTORE_SCHEDULES</code> for an order-term change that canceled later scheduled amendments.
+     */
+    public CompletableFuture<CancelScheduledAmendmentResponse> cancelScheduledOrderAmendment(
+            String orderId, String amendmentId, CancelScheduledAmendmentRequest request) {
+        return this.rawClient
+                .cancelScheduledOrderAmendment(orderId, amendmentId, request)
+                .thenApply(response -> response.body());
+    }
+
+    /**
+     * Undoes a scheduled amendment before its effective date, restoring the order exactly as it was. Where scheduled amendments share lines, cancel the latest first (409 <code>CANCEL_NEWER_SCHEDULED_FIRST</code>). Returns 409 <code>AMENDMENT_ALREADY_IN_EFFECT</code> from its date, <code>AMENDMENT_ALREADY_BILLED</code> once what it set up has billed, and <code>CANCEL_WOULD_NOT_RESTORE_SCHEDULES</code> for an order-term change that canceled later scheduled amendments.
+     */
+    public CompletableFuture<CancelScheduledAmendmentResponse> cancelScheduledOrderAmendment(
+            String orderId,
+            String amendmentId,
+            CancelScheduledAmendmentRequest request,
+            RequestOptions requestOptions) {
+        return this.rawClient
+                .cancelScheduledOrderAmendment(orderId, amendmentId, request, requestOptions)
                 .thenApply(response -> response.body());
     }
 }

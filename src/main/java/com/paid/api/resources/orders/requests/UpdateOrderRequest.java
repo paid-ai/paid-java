@@ -55,6 +55,10 @@ public final class UpdateOrderRequest {
 
     private final Optional<Boolean> autoSendPaymentEmails;
 
+    private final Optional<Boolean> showBankDetails;
+
+    private final Optional<Boolean> showVirtualBankAccount;
+
     private final Optional<String> purchaseOrderReference;
 
     private final Map<String, Object> additionalProperties;
@@ -74,6 +78,8 @@ public final class UpdateOrderRequest {
             Optional<Boolean> autoPostInvoices,
             Optional<Boolean> autoSendBillingEmails,
             Optional<Boolean> autoSendPaymentEmails,
+            Optional<Boolean> showBankDetails,
+            Optional<Boolean> showVirtualBankAccount,
             Optional<String> purchaseOrderReference,
             Map<String, Object> additionalProperties) {
         this.name = name;
@@ -90,6 +96,8 @@ public final class UpdateOrderRequest {
         this.autoPostInvoices = autoPostInvoices;
         this.autoSendBillingEmails = autoSendBillingEmails;
         this.autoSendPaymentEmails = autoSendPaymentEmails;
+        this.showBankDetails = showBankDetails;
+        this.showVirtualBankAccount = showVirtualBankAccount;
         this.purchaseOrderReference = purchaseOrderReference;
         this.additionalProperties = additionalProperties;
     }
@@ -168,6 +176,22 @@ public final class UpdateOrderRequest {
     }
 
     /**
+     * @return Whether the order's invoices include your account's payment instructions. Omitted, the setting is unchanged. The customer's virtual bank account is set separately, by showVirtualBankAccount.
+     */
+    @JsonProperty("showBankDetails")
+    public Optional<Boolean> getShowBankDetails() {
+        return showBankDetails;
+    }
+
+    /**
+     * @return Whether the order's invoices include the customer's virtual bank account, when they have one in the invoice's currency. Omitted, the setting is unchanged. Needs virtual bank accounts enabled for your organization (<code>403 FEATURE_NOT_ENABLED</code> otherwise).
+     */
+    @JsonProperty("showVirtualBankAccount")
+    public Optional<Boolean> getShowVirtualBankAccount() {
+        return showVirtualBankAccount;
+    }
+
+    /**
      * @return Purchase order number printed on invoices generated from this order.
      */
     @JsonIgnore
@@ -210,6 +234,8 @@ public final class UpdateOrderRequest {
                 && autoPostInvoices.equals(other.autoPostInvoices)
                 && autoSendBillingEmails.equals(other.autoSendBillingEmails)
                 && autoSendPaymentEmails.equals(other.autoSendPaymentEmails)
+                && showBankDetails.equals(other.showBankDetails)
+                && showVirtualBankAccount.equals(other.showVirtualBankAccount)
                 && purchaseOrderReference.equals(other.purchaseOrderReference);
     }
 
@@ -230,6 +256,8 @@ public final class UpdateOrderRequest {
                 this.autoPostInvoices,
                 this.autoSendBillingEmails,
                 this.autoSendPaymentEmails,
+                this.showBankDetails,
+                this.showVirtualBankAccount,
                 this.purchaseOrderReference);
     }
 
@@ -272,6 +300,10 @@ public final class UpdateOrderRequest {
 
         private Optional<Boolean> autoSendPaymentEmails = Optional.empty();
 
+        private Optional<Boolean> showBankDetails = Optional.empty();
+
+        private Optional<Boolean> showVirtualBankAccount = Optional.empty();
+
         private Optional<String> purchaseOrderReference = Optional.empty();
 
         @JsonAnySetter
@@ -294,6 +326,8 @@ public final class UpdateOrderRequest {
             autoPostInvoices(other.getAutoPostInvoices());
             autoSendBillingEmails(other.getAutoSendBillingEmails());
             autoSendPaymentEmails(other.getAutoSendPaymentEmails());
+            showBankDetails(other.getShowBankDetails());
+            showVirtualBankAccount(other.getShowVirtualBankAccount());
             purchaseOrderReference(other.getPurchaseOrderReference());
             return this;
         }
@@ -456,6 +490,34 @@ public final class UpdateOrderRequest {
         }
 
         /**
+         * <p>Whether the order's invoices include your account's payment instructions. Omitted, the setting is unchanged. The customer's virtual bank account is set separately, by showVirtualBankAccount.</p>
+         */
+        @JsonSetter(value = "showBankDetails", nulls = Nulls.SKIP)
+        public Builder showBankDetails(Optional<Boolean> showBankDetails) {
+            this.showBankDetails = showBankDetails;
+            return this;
+        }
+
+        public Builder showBankDetails(Boolean showBankDetails) {
+            this.showBankDetails = Optional.ofNullable(showBankDetails);
+            return this;
+        }
+
+        /**
+         * <p>Whether the order's invoices include the customer's virtual bank account, when they have one in the invoice's currency. Omitted, the setting is unchanged. Needs virtual bank accounts enabled for your organization (<code>403 FEATURE_NOT_ENABLED</code> otherwise).</p>
+         */
+        @JsonSetter(value = "showVirtualBankAccount", nulls = Nulls.SKIP)
+        public Builder showVirtualBankAccount(Optional<Boolean> showVirtualBankAccount) {
+            this.showVirtualBankAccount = showVirtualBankAccount;
+            return this;
+        }
+
+        public Builder showVirtualBankAccount(Boolean showVirtualBankAccount) {
+            this.showVirtualBankAccount = Optional.ofNullable(showVirtualBankAccount);
+            return this;
+        }
+
+        /**
          * <p>Purchase order number printed on invoices generated from this order.</p>
          */
         @JsonSetter(value = "purchaseOrderReference", nulls = Nulls.SKIP)
@@ -496,6 +558,8 @@ public final class UpdateOrderRequest {
                     autoPostInvoices,
                     autoSendBillingEmails,
                     autoSendPaymentEmails,
+                    showBankDetails,
+                    showVirtualBankAccount,
                     purchaseOrderReference,
                     additionalProperties);
         }

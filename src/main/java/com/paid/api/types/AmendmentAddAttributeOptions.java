@@ -17,22 +17,37 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 @JsonInclude(JsonInclude.Include.NON_ABSENT)
 @JsonDeserialize(builder = AmendmentAddAttributeOptions.Builder.class)
 public final class AmendmentAddAttributeOptions {
     private final List<AmendmentAddAxisOptions> axes;
 
+    private final Optional<List<AmendmentAddRefusal>> refused;
+
     private final Map<String, Object> additionalProperties;
 
-    private AmendmentAddAttributeOptions(List<AmendmentAddAxisOptions> axes, Map<String, Object> additionalProperties) {
+    private AmendmentAddAttributeOptions(
+            List<AmendmentAddAxisOptions> axes,
+            Optional<List<AmendmentAddRefusal>> refused,
+            Map<String, Object> additionalProperties) {
         this.axes = axes;
+        this.refused = refused;
         this.additionalProperties = additionalProperties;
     }
 
     @JsonProperty("axes")
     public List<AmendmentAddAxisOptions> getAxes() {
         return axes;
+    }
+
+    /**
+     * @return In options for a later date: pricing a scheduled <code>addAttribute</code> is refused for, with the error code and reason it returns.
+     */
+    @JsonProperty("refused")
+    public Optional<List<AmendmentAddRefusal>> getRefused() {
+        return refused;
     }
 
     @java.lang.Override
@@ -47,12 +62,12 @@ public final class AmendmentAddAttributeOptions {
     }
 
     private boolean equalTo(AmendmentAddAttributeOptions other) {
-        return axes.equals(other.axes);
+        return axes.equals(other.axes) && refused.equals(other.refused);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.axes);
+        return Objects.hash(this.axes, this.refused);
     }
 
     @java.lang.Override
@@ -68,6 +83,8 @@ public final class AmendmentAddAttributeOptions {
     public static final class Builder {
         private List<AmendmentAddAxisOptions> axes = new ArrayList<>();
 
+        private Optional<List<AmendmentAddRefusal>> refused = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -75,6 +92,7 @@ public final class AmendmentAddAttributeOptions {
 
         public Builder from(AmendmentAddAttributeOptions other) {
             axes(other.getAxes());
+            refused(other.getRefused());
             return this;
         }
 
@@ -95,8 +113,22 @@ public final class AmendmentAddAttributeOptions {
             return this;
         }
 
+        /**
+         * <p>In options for a later date: pricing a scheduled <code>addAttribute</code> is refused for, with the error code and reason it returns.</p>
+         */
+        @JsonSetter(value = "refused", nulls = Nulls.SKIP)
+        public Builder refused(Optional<List<AmendmentAddRefusal>> refused) {
+            this.refused = refused;
+            return this;
+        }
+
+        public Builder refused(List<AmendmentAddRefusal> refused) {
+            this.refused = Optional.ofNullable(refused);
+            return this;
+        }
+
         public AmendmentAddAttributeOptions build() {
-            return new AmendmentAddAttributeOptions(axes, additionalProperties);
+            return new AmendmentAddAttributeOptions(axes, refused, additionalProperties);
         }
     }
 }

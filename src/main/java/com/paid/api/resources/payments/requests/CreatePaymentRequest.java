@@ -80,7 +80,7 @@ public final class CreatePaymentRequest {
     }
 
     /**
-     * @return Payment amount in cents (minor currency units).
+     * @return Payment amount in the currency's ISO 4217 minor units: cents for USD, whole yen for JPY.
      */
     @JsonProperty("amount")
     public int getAmount() {
@@ -167,7 +167,7 @@ public final class CreatePaymentRequest {
 
     public interface AmountStage {
         /**
-         * <p>Payment amount in cents (minor currency units).</p>
+         * <p>Payment amount in the currency's ISO 4217 minor units: cents for USD, whole yen for JPY.</p>
          */
         CurrencyStage amount(int amount);
 
@@ -258,8 +258,8 @@ public final class CreatePaymentRequest {
         }
 
         /**
-         * <p>Payment amount in cents (minor currency units).</p>
-         * <p>Payment amount in cents (minor currency units).</p>
+         * <p>Payment amount in the currency's ISO 4217 minor units: cents for USD, whole yen for JPY.</p>
+         * <p>Payment amount in the currency's ISO 4217 minor units: cents for USD, whole yen for JPY.</p>
          * @return Reference to {@code this} so that method calls can be chained together.
          */
         @java.lang.Override

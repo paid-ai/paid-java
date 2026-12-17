@@ -13,6 +13,7 @@ import com.fasterxml.jackson.annotation.Nulls;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.paid.api.core.ObjectMappers;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
@@ -25,6 +26,8 @@ public final class CreditGrantAxisOptionsOptionsItem {
 
     private final boolean isDefault;
 
+    private final Optional<List<String>> defaultForNewPricingModels;
+
     private final boolean available;
 
     private final Optional<String> unavailableReason;
@@ -34,11 +37,13 @@ public final class CreditGrantAxisOptionsOptionsItem {
     private CreditGrantAxisOptionsOptionsItem(
             CreditGrantValue value,
             boolean isDefault,
+            Optional<List<String>> defaultForNewPricingModels,
             boolean available,
             Optional<String> unavailableReason,
             Map<String, Object> additionalProperties) {
         this.value = value;
         this.isDefault = isDefault;
+        this.defaultForNewPricingModels = defaultForNewPricingModels;
         this.available = available;
         this.unavailableReason = unavailableReason;
         this.additionalProperties = additionalProperties;
@@ -55,6 +60,14 @@ public final class CreditGrantAxisOptionsOptionsItem {
     @JsonProperty("isDefault")
     public boolean getIsDefault() {
         return isDefault;
+    }
+
+    /**
+     * @return On <code>updatePricing</code> in options for a later date: this default holds only when the new pricing uses one of these pricing models (for example <code>PerUnit</code>); otherwise <code>none</code> applies.
+     */
+    @JsonProperty("defaultForNewPricingModels")
+    public Optional<List<String>> getDefaultForNewPricingModels() {
+        return defaultForNewPricingModels;
     }
 
     /**
@@ -87,13 +100,15 @@ public final class CreditGrantAxisOptionsOptionsItem {
     private boolean equalTo(CreditGrantAxisOptionsOptionsItem other) {
         return value.equals(other.value)
                 && isDefault == other.isDefault
+                && defaultForNewPricingModels.equals(other.defaultForNewPricingModels)
                 && available == other.available
                 && unavailableReason.equals(other.unavailableReason);
     }
 
     @java.lang.Override
     public int hashCode() {
-        return Objects.hash(this.value, this.isDefault, this.available, this.unavailableReason);
+        return Objects.hash(
+                this.value, this.isDefault, this.defaultForNewPricingModels, this.available, this.unavailableReason);
     }
 
     @java.lang.Override
@@ -129,6 +144,13 @@ public final class CreditGrantAxisOptionsOptionsItem {
         CreditGrantAxisOptionsOptionsItem build();
 
         /**
+         * <p>On <code>updatePricing</code> in options for a later date: this default holds only when the new pricing uses one of these pricing models (for example <code>PerUnit</code>); otherwise <code>none</code> applies.</p>
+         */
+        _FinalStage defaultForNewPricingModels(Optional<List<String>> defaultForNewPricingModels);
+
+        _FinalStage defaultForNewPricingModels(List<String> defaultForNewPricingModels);
+
+        /**
          * <p>Why the option is unavailable, when <code>available</code> is false.</p>
          */
         _FinalStage unavailableReason(Optional<String> unavailableReason);
@@ -146,6 +168,8 @@ public final class CreditGrantAxisOptionsOptionsItem {
 
         private Optional<String> unavailableReason = Optional.empty();
 
+        private Optional<List<String>> defaultForNewPricingModels = Optional.empty();
+
         @JsonAnySetter
         private Map<String, Object> additionalProperties = new HashMap<>();
 
@@ -155,6 +179,7 @@ public final class CreditGrantAxisOptionsOptionsItem {
         public Builder from(CreditGrantAxisOptionsOptionsItem other) {
             value(other.getValue());
             isDefault(other.getIsDefault());
+            defaultForNewPricingModels(other.getDefaultForNewPricingModels());
             available(other.getAvailable());
             unavailableReason(other.getUnavailableReason());
             return this;
@@ -211,10 +236,30 @@ public final class CreditGrantAxisOptionsOptionsItem {
             return this;
         }
 
+        /**
+         * <p>On <code>updatePricing</code> in options for a later date: this default holds only when the new pricing uses one of these pricing models (for example <code>PerUnit</code>); otherwise <code>none</code> applies.</p>
+         * @return Reference to {@code this} so that method calls can be chained together.
+         */
+        @java.lang.Override
+        public _FinalStage defaultForNewPricingModels(List<String> defaultForNewPricingModels) {
+            this.defaultForNewPricingModels = Optional.ofNullable(defaultForNewPricingModels);
+            return this;
+        }
+
+        /**
+         * <p>On <code>updatePricing</code> in options for a later date: this default holds only when the new pricing uses one of these pricing models (for example <code>PerUnit</code>); otherwise <code>none</code> applies.</p>
+         */
+        @java.lang.Override
+        @JsonSetter(value = "defaultForNewPricingModels", nulls = Nulls.SKIP)
+        public _FinalStage defaultForNewPricingModels(Optional<List<String>> defaultForNewPricingModels) {
+            this.defaultForNewPricingModels = defaultForNewPricingModels;
+            return this;
+        }
+
         @java.lang.Override
         public CreditGrantAxisOptionsOptionsItem build() {
             return new CreditGrantAxisOptionsOptionsItem(
-                    value, isDefault, available, unavailableReason, additionalProperties);
+                    value, isDefault, defaultForNewPricingModels, available, unavailableReason, additionalProperties);
         }
     }
 }
